@@ -1,0 +1,27 @@
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Generated simulations and local experiments
+/results/
+/outputs/
+/research/**/results/
+/research/**/outputs/
+/scratch/
