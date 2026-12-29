@@ -1,16 +1,49 @@
 # GRN Atlas
 
-GRN Atlas is a research project on the dynamics of gene regulatory networks. Its central question is how a circuit’s wiring and kinetic parameters shape the behaviours it can exhibit.
+GRN Atlas is a browser application for exploring the dynamics of gene regulatory networks. Draw a circuit, inspect its equations and follow gene expression as you change the parameters or the input signal. Simulations run in the browser without a backend.
 
-For example, if a circuit oscillates as an input signal increases, will it still oscillate at the same signal level on the way down?
+**Can a circuit oscillate as a signal rises, yet settle at the same signal level on the way down?** Open **Atlas** to try this prediction on two AC–DC circuits with identical wiring and different binding parameters.
 
-## Planned work
+## Run locally
 
-- Build a browser-based editor that translates activating and repressing interactions into equations and simulates gene expression over time.
-- Explore how initial conditions and parameter choices affect steady states, oscillations and hysteresis.
-- Validate the simulations against analytical examples and published AC–DC circuit models.
-- Compare how circuits respond to changes in individual interactions.
+Use Node.js 24 and npm. From the repository root, run
 
-## Status
+```sh
+npm ci
+npm run dev
+```
 
-Initial repository setup. The simulator is planned and there is no runnable application yet.
+Open the local URL printed by Vite. The simulator starts with a three-gene repressilator. This repository is under private development. The [GitHub Pages workflow](docs/publishing.md) requires a manual deployment.
+
+## Try a circuit
+
+1. Click the circuit name in **Simulator** and choose **Toggle switch**. Each gene represses the other.
+2. Click on opposite sides of the diagonal in the phase portrait. A small initial advantage can change which gene ends up highly expressed.
+3. Open **Diagnostics** to inspect the two stable equilibria and the saddle at $(2,2)$.
+4. Choose **Explore → Basins** to map the outcomes across initial conditions. Select a point and choose **Open in simulator** to inspect its trajectory.
+
+To build a circuit, choose **Blank network**, add genes, then use **Interaction** to select a regulator, sign and target. Choose **S (input)** as a regulator to connect an external signal. Select a gene or edge to edit its parameters.
+
+## Methods and examples
+
+| Workspace | What to try | Details |
+| --- | --- | --- |
+| Simulator | Edit a Hill network or run a fixed AC–DC promoter occupancy model. Inspect the time series and phase portrait. | [Equations and solver](docs/numerics.md) |
+| Explore | Sample parameters, reverse the signal or group circuits by the shapes of their responses. | [Sampling and similarity](docs/explore.md) |
+| Atlas | Compare the 29 published AC–DC examples with numerical sweeps. | [Model, data and reversal benchmarks](docs/acdc.md) |
+| Compare | Pin a circuit, change one interaction and measure how the trajectories differ under matched perturbations. | [Comparison methods](docs/compare.md) |
+| Theory | Examine the assumptions behind each model and open worked examples. | [Reading and examples](src/Theory.tsx) |
+
+The browser uses adaptive Dormand–Prince integration. A stable endpoint from one starting state can coexist with other attractors. Persistent cycles can also be slow transients. Repeat uncertain runs with more starting states, longer observation times and finer sampling. A difference between sweep directions alone cannot identify a bifurcation. The published AC–DC barcodes describe selected examples, so their frequencies cannot estimate how often a random circuit shows each behaviour.
+
+## Reproduce a result
+
+**Save** stores an experiment in this browser. For a portable record, choose **Export → Experiment JSON** and keep it alongside the trajectory CSV or figure. Restore the model with **Experiments → Import JSON**. For a study with several starts, retain the start count and seed. **Explore → Save results** exports the sampling design and computed summaries as a separate analysis file.
+
+Run `npm test` for numerical regression tests and `npm run build` for type checking and the static build. The [contributor guide](CONTRIBUTING.md) covers browser tests and independent SciPy checks.
+
+## Citation and licensing
+
+Use [CITATION.cff](CITATION.cff) and record the Git commit used for the analysis. For the AC–DC examples, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715).
+
+The [MIT licence](LICENSE) covers the original GRN Atlas software. See [data provenance](docs/acdc.md#data-provenance) for the source of the published parameter values and labels.

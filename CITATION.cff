@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite GRN Atlas and record the commit used. For AC–DC examples, also cite the referenced article."
+type: software
+title: GRN Atlas
+authors:
+  - family-names: Sung
+    given-names: Elephes
+repository-code: https://github.com/sthsci/GRN-Atlas
+license: MIT
+abstract: "A browser application for simulating gene regulatory networks and comparing their responses to input signals and changes in network structure."
+keywords:
+  - gene regulatory networks
+  - dynamical systems
+  - ordinary differential equations
+  - systems biology
+references:
+  - type: article
+    title: "Let there be multifunctionality: Uncovering the dynamical zoo of the AC-DC genetic circuit"
+    authors:
+      - family-names: Maretvadakethope
+        given-names: Smitha
+      - family-names: Aor
+        given-names: Içvara
+      - family-names: Fischer
+        given-names: Matthias M.
+      - family-names: Pantebre Pedrosa
+        given-names: Àngela
+      - family-names: Schaerli
+        given-names: Yolanda
+      - family-names: Perez-Carrasco
+        given-names: Ruben
+    journal: Cell Systems
+    volume: 17
+    year: 2026
+    doi: 10.1016/j.cels.2026.101715

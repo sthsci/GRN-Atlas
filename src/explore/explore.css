@@ -1,0 +1,410 @@
+.explore {
+  --ex-stroke: 1px solid var(--line);
+  width: min(100%, 1640px);
+  margin: 0 auto;
+  padding: clamp(12px, 1.6vw, 26px);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.46;
+}
+.explore *,
+.explore {
+  box-sizing: border-box;
+}
+.explore .ex-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+.explore .ex-tabs button[aria-pressed='true'] {
+  color: var(--panel);
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.explore .ex-grid {
+  display: grid;
+  grid-template-columns: minmax(245px, 22%) minmax(0, 1fr) minmax(230px, 20%);
+  border: var(--ex-stroke);
+  border-radius: 6px;
+  background: var(--panel);
+  align-items: stretch;
+}
+.explore .ex-grid > section {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(14px, 1.55vw, 24px);
+  overflow-wrap: anywhere;
+}
+.explore .ex-figure {
+  border-inline: var(--ex-stroke);
+}
+.explore .ex-setup,
+.explore .ex-details {
+  background: color-mix(in srgb, var(--blue) 2.6%, var(--panel));
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.explore h2,
+.explore h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  line-height: 1.2;
+}
+.explore h3 {
+  font-size: 19px;
+}
+.explore h2 {
+  font-size: clamp(22px, 2vw, 30px);
+}
+.explore .ex-setup h3,
+.explore h3 span {
+  color: var(--blue);
+}
+.explore p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 6px 0 10px;
+}
+.explore .ex-details p {
+  margin: 0;
+}
+.explore .ex-row,
+.explore .ex-actions,
+.explore .ex-key,
+.explore .ex-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.explore .ex-row {
+  justify-content: space-between;
+}
+.explore .ex-setup .ex-row {
+  flex-wrap: nowrap;
+}
+.explore .ex-setup form,
+.explore .ex-dim,
+.explore fieldset,
+.explore .ex-bottom {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.explore fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.explore .ex-dim {
+  padding: 10px 0;
+  border-block-start: var(--ex-stroke);
+}
+.explore .ex-head,
+.explore .ex-controls-row,
+.explore .ex-range {
+  display: flex;
+  align-items: end;
+  gap: 7px;
+}
+.explore label {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.explore label.ex-check {
+  display: flex;
+  align-items: center;
+  margin: 5px 0;
+}
+.explore select,
+.explore input[type='number'],
+.explore button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 33px;
+  padding: 6px 9px;
+  min-width: 0;
+  max-width: 100%;
+}
+.explore button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.explore label input[type='number'],
+.explore label select {
+  width: 100%;
+  padding-inline: 6px;
+  color: var(--ink);
+  background: var(--panel);
+  border: var(--ex-stroke);
+  border-radius: 4px;
+}
+.explore input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.explore input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+}
+.explore .ex-setup .ex-actions button {
+  flex: 1;
+  padding-block: 9px;
+}
+.explore .ex-head button {
+  flex: 0 0 32px;
+  padding: 4px;
+}
+.explore .ex-setup small,
+.explore .ex-details small,
+.explore .ex-bottom small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.explore .ex-error {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.explore .ex-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+.explore progress {
+  flex: 1;
+  min-width: 30px;
+  height: 4px;
+  border: none;
+  background: var(--line);
+  accent-color: var(--blue);
+}
+.explore progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.explore progress::-webkit-progress-value {
+  background: var(--blue);
+}
+.explore .ex-plot {
+  margin: 10px 0 18px;
+  min-height: 145px;
+}
+.explore .ex-plot svg,
+.explore .ex-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.explore .ex-plot text {
+  font-family: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+.explore .ex-plot .ex-axis {
+  font-size: 16px;
+  font-weight: 500;
+}
+.explore .ex-mark {
+  cursor: crosshair;
+}
+.explore .ex-key {
+  justify-content: center;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 10px;
+}
+.explore .ex-key i {
+  background: linear-gradient(to right, color-mix(in srgb, var(--blue) 15%, var(--panel)), var(--blue));
+  width: 120px;
+  height: 9px;
+}
+.explore .ex-summary button {
+  border: 0;
+  background: none;
+  padding: 0 5px 0 0;
+  min-height: 24px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.explore .ex-summary button:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.explore .ex-summary i {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+.explore .ex-bottom {
+  border-top: var(--ex-stroke);
+  padding-top: 13px;
+  font-size: 13px;
+}
+.explore .ex-bottom p {
+  margin: 0;
+}
+.explore .ex-bottom .ex-actions {
+  margin-top: 6px;
+}
+.explore .ex-kind {
+  text-transform: capitalize;
+  font-size: 17px;
+  border-top: var(--ex-stroke);
+  padding-top: 13px;
+}
+.explore .ex-details dl {
+  margin: 0;
+  padding: 0;
+}
+.explore .ex-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-height: 26px;
+}
+.explore .ex-stat dt,
+.explore .ex-stat span {
+  color: var(--muted);
+  margin: 0;
+}
+.explore .ex-stat dd {
+  margin: 0;
+  text-align: right;
+}
+.explore .ex-details input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.explore button.ex-open {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: transparent;
+  padding: 9px;
+}
+.explore button.ex-open:hover {
+  color: var(--panel);
+  background: var(--blue);
+}
+.explore .ex-preview svg {
+  border-left: var(--ex-stroke);
+  border-bottom: var(--ex-stroke);
+}
+.explore .ex-sim {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+  min-height: 280px;
+}
+.explore summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 13px;
+}
+.explore :is(input, button, select, summary):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .explore .ex-grid {
+    grid-template-columns: 255px minmax(0, 1fr);
+  }
+  .explore .ex-figure {
+    border-right: 0;
+  }
+  .explore .ex-details {
+    grid-column: 1/-1;
+    border-top: var(--ex-stroke);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .explore .ex-details dl {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 24px;
+  }
+}
+@media (max-width: 760px) {
+  .explore {
+    padding: 10px;
+  }
+  .explore .ex-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .explore .ex-figure {
+    border-left: 0;
+    border-block: var(--ex-stroke);
+    order: -1;
+  }
+  .explore .ex-setup fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .explore .ex-plot text {
+    font-size: 16px;
+  }
+  .explore .ex-plot .ex-axis {
+    font-size: 18px;
+  }
+  .explore .ex-head label {
+    flex: 1;
+  }
+  .explore .ex-bottom button {
+    min-height: 32px;
+  }
+}
+@media (max-width: 540px) {
+  .explore .ex-setup fieldset,
+  .explore .ex-details,
+  .explore .ex-details dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .explore .ex-tabs button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .explore .ex-plot {
+    margin-inline: -6px;
+    min-height: 80px;
+  }
+  .explore .ex-sim {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .explore .ex-sim svg {
+    max-width: 310px;
+    margin: auto;
+  }
+}
+.explore .ex-key b {
+  display: inline-block;
+  width: 24px;
+  border-top: 2px solid currentColor;
+  vertical-align: middle;
+  margin-right: 5px;
+}
