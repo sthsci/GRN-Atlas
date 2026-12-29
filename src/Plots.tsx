@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, useEffect } from 'react'
+import { memo, useId, useMemo, useRef, useState, useEffect } from 'react'
 import { scaleLinear, line, contours } from 'd3'
 import type { Experiment, Trace, Equilibrium, Features } from './types'
 import { clamp, colour, fmt } from './presets'
@@ -260,7 +260,7 @@ export function TimePlot({
                     cy={y(v)}
                     r="4"
                     fill={colour(i)}
-                    stroke="var(--panel)"
+                    stroke="var(--paper)"
                     strokeWidth="1.5"
                   />
                 )
@@ -282,21 +282,18 @@ export function TimePlot({
     </div>
   )
 }
-function Field({
-  e,
-  x,
-  y,
-  i,
-  j,
-}: {
+type FieldProps = {
   e: Experiment
   x: ReturnType<typeof scale>
   y: ReturnType<typeof scale>
   i: number
   j: number
-}) {
+}
+const extent = ({ x, y, i, j }: FieldProps) => [i, j, x.domain(), x.range(), y.domain(), y.range()].join()
+const Field = memo(FlowField, (a, b) => a.e === b.e && extent(a) === extent(b))
+function FlowField({ e, x, y, i, j }: FieldProps) {
   const f = rhs(e.net),
-    n = 55
+    n = 140
   const [l, r] = x.range(),
     [b, t] = y.range()
   const at = (a: number, c: number) =>
@@ -321,9 +318,12 @@ function Field({
   const values = Array.from({ length: n * n }, (_, k) =>
     at(l + ((r - l) * ((k % n) + 0.5)) / n, t + ((b - t) * (Math.floor(k / n) + 0.5)) / n)
   )
-  const contour = contours().size([n, n]).thresholds([0])
-  function zeroLines(idx: number) {
-    const shape = contour(values.map((v) => v[idx]))[0]
+  const speed = values.map((v) => Math.log10(Math.hypot(...v) + 1e-12))
+  const ranked = [...speed].sort((p, q) => p - q)
+  const [slow, fast] = [0.01, 0.99].map((q) => ranked[Math.floor(q * (ranked.length - 1))])
+  const speeds = Array.from({ length: 9 }, (_, k) => slow + ((k + 0.5) * (fast - slow)) / 9)
+  function level(field: number[], threshold: number) {
+    const shape = contours().size([n, n]).thresholds([threshold])(field)[0]
     return shape.coordinates
       .flatMap((poly) =>
         poly.map((ring) => {
@@ -336,7 +336,7 @@ function Field({
               }
               const cmd = pen ? 'L' : 'M'
               pen = true
-              return cmd + u + ',' + v
+              return cmd + (l + ((r - l) * u) / n).toFixed(1) + ',' + (t + ((b - t) * v) / n).toFixed(1)
             })
             .join('')
         })
@@ -345,17 +345,21 @@ function Field({
   }
   return (
     <g>
+      {speeds.map((v) => (
+        <path key={v} d={level(speed, v)} fill="none" stroke="var(--blue)" strokeWidth=".9" opacity=".34" />
+      ))}
       {vectors}
       {[i, j].map((idx) => (
         <path
           key={idx}
-          d={zeroLines(idx)}
-          transform={`translate(${l} ${t}) scale(${(r - l) / n} ${(b - t) / n})`}
-          vectorEffect="non-scaling-stroke"
-          stroke={colour(idx)}
-          strokeWidth="1.2"
-          strokeDasharray="4 3"
+          d={level(
+            values.map((v) => v[idx]),
+            0
+          )}
           fill="none"
+          stroke={colour(idx)}
+          strokeWidth="1.4"
+          strokeDasharray="4 3"
         />
       ))}
     </g>
@@ -369,7 +373,7 @@ export function Phase({
   run = 0,
 }: Linked & { setInitial: (i: number, j: number, x: number, y: number) => void; run?: number }) {
   const [ref, w] = useWidth(),
-    h = 235
+    h = 268
   const [a, chooseA] = useState(0),
     [b, chooseB] = useState(1)
   const genes = e.net.genes
@@ -498,11 +502,11 @@ export function Phase({
                 cx={pts[0][0]}
                 cy={pts[0][1]}
                 r="3.7"
-                fill="var(--panel)"
+                fill="var(--paper)"
                 stroke="var(--blue)"
                 strokeWidth="1.6"
               />
-              <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r="4" fill="var(--red)" stroke="var(--panel)" />
+              <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r="4" fill="var(--red)" stroke="var(--paper)" />
             </g>
           )
         })}
@@ -515,7 +519,7 @@ export function Phase({
               r="4"
               stroke="var(--ink)"
               strokeWidth="1.7"
-              fill={r.stability === 'stable' ? 'var(--ink)' : 'var(--panel)'}
+              fill={r.stability === 'stable' ? 'var(--ink)' : 'var(--paper)'}
             >
               <title>
                 {r.stability} · {r.x.map((v) => fmt(v)).join(', ')}
@@ -539,7 +543,7 @@ export function Phase({
       ) : (
         <p className="hint">
           {field
-            ? 'Dashed nullclines · filled roots are stable. '
+            ? 'Contours of flow speed (log) · dashed nullclines · filled roots are stable. '
             : genes.length > 2
               ? '2D projection. '
               : ''}

@@ -3,7 +3,7 @@ import { experiment } from '../presets'
 import type { SweepPoint } from '../explore/sweep'
 
 export type Direction = 'up' | 'down'
-export type Sample = { s: number; initial: number[]; amplitude: number }
+export type Sample = { s: number; initial: number[]; amplitude: number; settled: boolean }
 export type Profile = Record<Direction, Sample[]>
 export type Entry = (typeof zoo)[number]
 export const challenge = ['HHHH', 'HHNoEntry']
@@ -12,13 +12,28 @@ export function referenceProfile(id: string): Profile | null {
   const rows = reference[id]
   if (!rows) return null
   return {
-    up: rows.map((r, i) => ({ s: r.s, initial: rows[i - 1]?.up ?? [0, 0, 0], amplitude: r.upAmplitude })),
-    down: rows.map((r, i) => ({ s: r.s, initial: rows[i + 1]?.down ?? r.up, amplitude: r.downAmplitude })),
+    up: rows.map((r, i) => ({
+      s: r.s,
+      initial: rows[i - 1]?.up ?? [0, 0, 0],
+      amplitude: r.upAmplitude,
+      settled: !r.upSettling,
+    })),
+    down: rows.map((r, i) => ({
+      s: r.s,
+      initial: rows[i + 1]?.down ?? r.up,
+      amplitude: r.downAmplitude,
+      settled: !r.downSettling,
+    })),
   }
 }
 
 export function browserProfile(runs: SweepPoint[]): Profile {
-  const project = (r: SweepPoint) => ({ s: r.signal, initial: r.initial, amplitude: r.amplitude[0] })
+  const project = (r: SweepPoint) => ({
+    s: r.signal,
+    initial: r.initial,
+    amplitude: r.amplitude[0],
+    settled: r.label !== 'unresolved',
+  })
   return {
     up: runs.filter((r) => !r.reverse).map(project),
     down: runs

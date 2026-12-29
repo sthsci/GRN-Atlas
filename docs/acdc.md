@@ -30,6 +30,8 @@ The first pair of letters describes the increasing sweep. Read the second pair *
 
 These labels come from Figure 5. They describe selected examples, so their relative frequencies cannot estimate how often a random circuit displays each behaviour. Finite-duration sweeps can miss slowly emerging oscillations or remain near a branch after its stability changes. The app reports numerical observations separately.
 
+Each shape in the gallery is a numerical sweep. X amplitude rises above the line as S increases and hangs below it as S decreases. Both halves use one linear scale, set by the larger peak of that circuit, so heights cannot be compared between circuits. Hatching marks levels that were still settling.
+
 ## Data provenance
 
 The [authors’ source repository](https://github.com/MathSMaret/ACDC_paper/tree/f718ecdd6512439fc73bfd4796c7a268d55c2cd9) contains the [Figure 5 notebook](https://github.com/MathSMaret/ACDC_paper/blob/f718ecdd6512439fc73bfd4796c7a268d55c2cd9/PrimaryModel/Zoo/ZooSearchFullList.ipynb) and [two-inducer data](https://github.com/MathSMaret/ACDC_paper/blob/f718ecdd6512439fc73bfd4796c7a268d55c2cd9/PrimaryModel/Preprocessed%20data/2i_N1.csv). The article identifies the [archived code](https://doi.org/10.5281/zenodo.19555341).
@@ -62,7 +64,25 @@ The SciPy script uses LSODA and a separate evaluation of bound and unbound state
 
 These are independent simulation results. The high-X state in HHNoEntry persists on the way down. Its reverse amplitude is at the numerical noise floor.
 
+### Levels that are still settling
+
+A finite dwell can catch a transient. The script compares the X range over the third and the last quarter of each dwell. It flags the level when the range over the second half exceeds 10⁻⁹ and the two quarters differ by more than 10%. The plots draw flagged levels with a dotted line and open circles.
+
+The decreasing HHHH sweep contains one isolated example near S = 0.584. X leaves the high branch there and falls from about 0.078 to 0.0078 between 75 and 100 time units into the dwell. It is flat by 250 time units. The resulting amplitude of 0.0028 is a slow relaxation, and a longer run at the same signal shows no oscillation.
+
 Use `--write` to refresh the compact 361-level reference data and 30 short trajectory fixtures. The browser solver tests compare all three concentrations at time 4 against SciPy for each example, using its geometric midpoint in S and S = 100 for the two-inducer case. They also reintegrate the S = 0.1 dwell in both directions from the preceding stored levels. A separate RK45 test runs both 361-level bidirectional sweeps from zero, sampling every 0.01 time units at S = 0.1 and 0.5 elsewhere with an adaptive internal step capped at one. This checks the model and representative trajectories. Reproducing every published global bifurcation would require further analysis.
+
+## Sweeping all 29 examples
+
+```sh
+python3 research/acdc/zoo.py --write
+```
+
+This command sweeps every published example in both directions from zero expression. It uses 121 logarithmically spaced levels over the signal range in the source notebook and 1,000 time units per level, with outputs every 0.02 time units and the tolerances given above. The output is `src/acdc/silhouettes.json`. Omit `--write` to print the peak amplitudes without changing the file. The unit tests compare the saved sweeps with the published labels.
+
+An oscillation counts as present when at least one settled level has an X amplitude above 10⁻⁶. On this measure, 57 of the 58 sweep directions agree with the published label. The exception is the decreasing branch of ∅ ↔ HJ. That branch showed no settled oscillation in runs with 61 to 721 levels, dwells of 100 to 1,000 time units and signals from 0.01 to 10. The published label may describe an oscillatory interval that this protocol misses, so the app reports the disagreement next to the label.
+
+The comparison covers only whether an oscillation appears. It does not test the H, S, J or L mechanism.
 
 ## Equilibrium continuation
 

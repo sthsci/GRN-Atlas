@@ -30,7 +30,7 @@ To build a circuit, choose **Blank network**, add genes, then use **Interaction*
 | --- | --- | --- |
 | Simulator | Edit a Hill network or run a fixed AC–DC promoter occupancy model. Inspect the time series and phase portrait. | [Equations and solver](docs/numerics.md) |
 | Explore | Sample parameters, reverse the signal or group circuits by the shapes of their responses. | [Sampling and similarity](docs/explore.md) |
-| Atlas | Compare the 29 published AC–DC examples with numerical sweeps. | [Model, data and reversal benchmarks](docs/acdc.md) |
+| Atlas | Browse the 29 published AC–DC examples by the shape of their computed response, then replay any signal level. | [Model, data and reversal benchmarks](docs/acdc.md) |
 | Compare | Pin a circuit, change one interaction and measure how the trajectories differ under matched perturbations. | [Comparison methods](docs/compare.md) |
 | Theory | Examine the assumptions behind each model and open worked examples. | [Reading and examples](src/Theory.tsx) |
 
@@ -46,4 +46,4 @@ Run `npm test` for numerical regression tests and `npm run build` for type check
 
 Use [CITATION.cff](CITATION.cff) and record the Git commit used for the analysis. For the AC–DC examples, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715).
 
-The [MIT licence](LICENSE) covers the original GRN Atlas software. See [data provenance](docs/acdc.md#data-provenance) for the source of the published parameter values and labels.
+The [MIT licence](LICENSE) covers the original GRN Atlas software. The interface uses [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) under the SIL Open Font License 1.1, bundled from Fontsource. See [data provenance](docs/acdc.md#data-provenance) for the source of the published parameter values and labels.

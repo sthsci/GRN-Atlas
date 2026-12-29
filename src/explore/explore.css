@@ -2,7 +2,7 @@
   --ex-stroke: 1px solid var(--line);
   width: min(100%, 1640px);
   margin: 0 auto;
-  padding: clamp(12px, 1.6vw, 26px);
+  padding: 24px 0;
   color: var(--ink);
   font-size: 14px;
   line-height: 1.46;
@@ -15,19 +15,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
 .explore .ex-tabs button[aria-pressed='true'] {
-  color: var(--panel);
+  color: var(--paper);
   background: var(--blue);
   border-color: var(--blue);
 }
 .explore .ex-grid {
   display: grid;
   grid-template-columns: minmax(245px, 22%) minmax(0, 1fr) minmax(230px, 20%);
-  border: var(--ex-stroke);
-  border-radius: 6px;
-  background: var(--panel);
+  border-block: var(--ex-stroke);
   align-items: stretch;
 }
 .explore .ex-grid > section {
@@ -36,12 +34,17 @@
   padding: clamp(14px, 1.55vw, 24px);
   overflow-wrap: anywhere;
 }
+.explore .ex-grid > .ex-setup {
+  padding-left: 0;
+}
+.explore .ex-grid > .ex-details {
+  padding-right: 0;
+}
 .explore .ex-figure {
   border-inline: var(--ex-stroke);
 }
 .explore .ex-setup,
 .explore .ex-details {
-  background: color-mix(in srgb, var(--blue) 2.6%, var(--panel));
   display: flex;
   flex-direction: column;
   gap: 13px;
@@ -71,6 +74,9 @@
 }
 .explore .ex-details p {
   margin: 0;
+}
+.explore .ex-details label {
+  flex: none;
 }
 .explore .ex-row,
 .explore .ex-actions,
@@ -151,10 +157,9 @@
   color: var(--ink);
   background: var(--panel);
   border: var(--ex-stroke);
-  border-radius: 4px;
+  border-radius: 2px;
 }
 .explore input[type='number'] {
-  font-variant-numeric: tabular-nums;
   appearance: textfield;
 }
 .explore input[type='number']::-webkit-inner-spin-button {
@@ -184,7 +189,6 @@
   align-items: center;
   gap: 12px;
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
   color: var(--blue);
 }
 .explore progress {
@@ -216,7 +220,6 @@
 .explore .ex-plot text {
   font-family: inherit;
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
   fill: var(--ink);
 }
 .explore .ex-plot .ex-axis {
@@ -252,7 +255,9 @@
 .explore .ex-summary i {
   width: 11px;
   height: 11px;
-  border-radius: 2px;
+}
+.explore .ex-summary .ex-hatch {
+  background: repeating-linear-gradient(-52deg, var(--muted) 0 1.3px, var(--paper) 1.3px 4px);
 }
 .explore .ex-bottom {
   border-top: var(--ex-stroke);
@@ -281,7 +286,6 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
   min-height: 26px;
 }
 .explore .ex-stat dt,
@@ -305,7 +309,7 @@
   padding: 9px;
 }
 .explore button.ex-open:hover {
-  color: var(--panel);
+  color: var(--paper);
   background: var(--blue);
 }
 .explore .ex-preview svg {
@@ -351,7 +355,10 @@
 }
 @media (max-width: 760px) {
   .explore {
-    padding: 10px;
+    padding: 14px 0;
+  }
+  .explore .ex-grid > section {
+    padding-inline: 0;
   }
   .explore .ex-grid {
     display: flex;

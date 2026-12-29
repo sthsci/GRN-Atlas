@@ -165,7 +165,7 @@ function appendKey(root: SVGSVGElement, width: number, height: number, ink: stri
     }
     const line = document.createElementNS(ns, 'path')
     line.setAttribute('d', 'M' + x + ' ' + (y - 4) + 'h19')
-    line.style.stroke = mark.style.stroke === 'none' ? mark.style.fill : mark.style.stroke
+    line.style.stroke = (mark.style.stroke === 'none' ? mark.style.fill : mark.style.stroke) || '#63656c'
     line.style.strokeWidth = '3'
     line.style.strokeDasharray = mark.style.strokeDasharray
     const text = document.createElementNS(ns, 'text')
@@ -219,7 +219,7 @@ export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: E
   canvas.width = width * 4
   canvas.height = height * 4
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = getComputedStyle(source).getPropertyValue('--panel')
+  ctx.fillStyle = getComputedStyle(source).getPropertyValue('--paper')
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
   canvas.toBlob((blob) => {
