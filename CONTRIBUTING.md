@@ -34,7 +34,7 @@ python -m pip install numpy==2.2.6 scipy==1.15.3
 python research/validation/check.py
 ```
 
-For changes to the AC–DC model, also run `python research/acdc/validate.py --refine`. The [AC–DC guide](docs/acdc.md) gives the signal grids, dwell times, reference values and source checks. Regenerate fixtures only when their provenance or numerical method changes, and explain the difference.
+For changes to the AC–DC model, also run `python research/acdc/validate.py --refine` and `python research/acdc/zoo.py`. The [AC–DC guide](docs/acdc.md) gives the signal grids, dwell times, reference values and source checks. Regenerate fixtures only when their provenance or numerical method changes, and explain the difference.
 
 ## Describe the evidence
 

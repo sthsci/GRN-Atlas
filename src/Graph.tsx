@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import type { Network } from './types'
 import { clamp, colour, edgeName } from './presets'
+import { cutPaper, tone } from './ink'
 type Point = { x: number; y: number }
 interface GraphProps {
   net: Network
@@ -18,7 +19,7 @@ function route(a: Point, b: Point, r: number, bend: number, loop: boolean) {
       offset = Math.PI / 4
     const point = (len: number, d: number) =>
       [a.x + Math.cos(theta + d) * len, a.y + Math.sin(theta + d) * len].join(' ')
-    return `M ${point(r, offset)} C ${point(r * 3.6, 0.82)} ${point(r * 3.6, -0.82)} ${point(r + 5, -offset)}`
+    return `M ${point(r, offset)} C ${point(r * 3.6, 0.82)} ${point(r * 3.6, -0.82)} ${point(r + 8, -offset)}`
   }
   const dx = b.x - a.x,
     dy = b.y - a.y,
@@ -29,7 +30,7 @@ function route(a: Point, b: Point, r: number, bend: number, loop: boolean) {
     const k = radius / (Math.hypot(cx - p.x, cy - p.y) || 1)
     return [p.x + k * (cx - p.x), p.y + k * (cy - p.y)].join(' ')
   }
-  return `M ${offset(a, r + 3)} Q ${cx} ${cy} ${offset(b, r + 7)}`
+  return `M ${offset(a, r + 3)} Q ${cx} ${cy} ${offset(b, r + 10)}`
 }
 export function Graph({
   net,
@@ -47,7 +48,8 @@ export function Graph({
   const nodes = net.genes.map((g) => (moving?.id === g.id ? { ...g, ...moving } : g))
   if (net.edges.some((e) => e.from === 'S'))
     nodes.push({ id: 'S', x: 150, y: 30, name: 'S', initial: 0, basal: 0, rate: 0, decay: 0 })
-  const r = Math.min(26, Math.max(11, 93 / nodes.length))
+  const r = Math.min(30, Math.max(11, 104 / nodes.length))
+  const ink = (g: Point & { id: string }, i: number) => (g.id === 'S' ? 'var(--ochre)' : colour(i))
   const action = (fn: () => void) => (ev: React.KeyboardEvent) => {
     if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault()
@@ -62,15 +64,6 @@ export function Graph({
       role={onGene ? 'group' : 'img'}
     >
       <defs>
-        <pattern
-          id={id + 'hatch'}
-          width="3.2"
-          height="3.2"
-          patternTransform="rotate(38)"
-          patternUnits="userSpaceOnUse"
-        >
-          <path d="M0 0V3.2" stroke="var(--ink)" strokeWidth="1.1" />
-        </pattern>
         {['var(--ink)', 'var(--blue)'].map((c, i) => (
           <g key={i}>
             <marker
@@ -100,6 +93,16 @@ export function Graph({
           </g>
         ))}
       </defs>
+      <g className="engraving">
+        {nodes.map((g, i) => (
+          <path
+            key={g.id}
+            d={cutPaper(i, r)}
+            transform={`translate(${g.x + r * 0.3} ${g.y + r * 0.2}) scale(1.02 .96)`}
+            style={{ fill: tone(32, ink(g, i)) }}
+          />
+        ))}
+      </g>
       {net.edges.map((edge, i) => {
         const a = nodes.find((g) => g.id === edge.from)!,
           b = nodes.find((g) => g.id === edge.to)!
@@ -131,7 +134,7 @@ export function Graph({
         )
       })}
       {nodes.map((g, i) => {
-        const c = g.id === 'S' ? 'var(--ochre)' : colour(i)
+        const c = ink(g, i)
         const picked = g.id === selected || highlighted === g.id
         const interactive = onGene && (g.id !== 'S' || net.kind === 'hill')
         const select = () => onGene?.(g.id)
@@ -176,25 +179,15 @@ export function Graph({
               move(null)
             }}
           >
-            {picked && <circle r={r + 6} fill="none" stroke={c} strokeWidth="1.25" strokeDasharray="2 3" />}
-            <circle
-              className="engraving"
-              cx="3"
-              cy="5"
-              r={r}
-              stroke={c}
-              strokeWidth="1"
-              fill={`url(#${id}hatch)`}
-            />
-            <circle r={r} fill="var(--panel)" stroke={c} strokeWidth="2.2" />
-            <circle r={r - 2} fill={c} opacity={picked ? 0.2 : 0.1} />
+            {picked && <path d={cutPaper(i, r + 5)} fill="none" stroke={c} strokeWidth="1.4" />}
+            <path className="cut" d={cutPaper(i, r)} fill={c} />
             <text
-              fill={c}
+              fill="var(--paper)"
               textAnchor="middle"
-              y={r * 0.32}
+              y={r * 0.35}
               fontStyle="italic"
-              fontFamily="Georgia,serif"
-              fontSize={Math.min(r * 0.99, (2.6 * r) / g.name.length)}
+              fontFamily="var(--math)"
+              fontSize={Math.min(r * 1.12, (2.9 * r) / g.name.length)}
             >
               {g.name}
             </text>

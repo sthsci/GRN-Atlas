@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Activity,
   Save,
   FolderOpen,
   Download,
@@ -25,11 +24,9 @@ import {
   Trash2,
   ArrowRight,
   Layers,
-  Plus,
   ChartSpline,
 } from 'lucide-react'
 import type { Experiment } from './types'
-import { Graph } from './Graph'
 import { TimePlot, Phase, type Runs } from './Plots'
 import { preset, presets, fmt, clamp, colour, initialStates } from './presets'
 import { equations } from './engine'
@@ -46,8 +43,11 @@ import {
   type Saved,
 } from './io'
 import { NetworkPanel, Parameters, Signal, Solver, type Edit, type Selection } from './Editor'
-import { Icon, Modal } from './ui'
+import { Icon, Mark, Modal } from './ui'
+import { Gallery } from './Gallery'
+import { Strata, layerTone, tone } from './ink'
 import { Theory } from './Theory'
+import '@fontsource-variable/schibsted-grotesk'
 import 'katex/dist/katex.min.css'
 import './style.css'
 const Explore = lazy(() => import('./Explore'))
@@ -273,7 +273,7 @@ function App() {
       <div className="navBar">
         <div className="navInner">
           <button className="brand" onClick={() => navigate('Simulator')}>
-            <img src="./mark.svg" alt="" />
+            <Mark />
             GRN Atlas
           </button>
           <nav aria-label="Workspace">
@@ -322,11 +322,22 @@ function App() {
                 <h1>{net.name}</h1>
                 <ChevronDown />
               </button>
-              <span className="summary">
-                {net.genes.length} {net.genes.length === 1 ? 'gene' : 'genes'} <b>·</b> {net.edges.length}{' '}
-                interactions
-              </span>
+              <p className="subtitle">
+                {opts?.[1] ?? 'Select a gene or interaction to edit its parameters.'}
+              </p>
             </div>
+            <dl className="captions">
+              {[
+                ['Genes', net.genes.length],
+                ['Interactions', net.edges.length],
+                ['Observed', info?.label ?? '—'],
+              ].map(([term, value]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="tools commands">
               <Icon label="Undo" onClick={() => undo()} disabled={!past.length}>
                 <Undo2 />
@@ -379,12 +390,6 @@ function App() {
             <section className="charts panel">
               <div className="row section-head">
                 <h3>Time series</h3>
-                {info && (
-                  <button className={'status ' + info.label} onClick={() => open('Numerical diagnostics')}>
-                    <Activity />
-                    {info.label}
-                  </button>
-                )}
               </div>
               {!active ? (
                 <div className="empty">
@@ -532,27 +537,41 @@ function App() {
                   ))}
                 </select>
               </div>
-              <div className="timeline">
-                <span>t = {fmt(tr?.t[frame] ?? 0, 4)}</span>
-                <input
-                  type="range"
-                  aria-label="Timeline"
-                  min={0}
-                  max={n}
-                  value={frame}
-                  disabled={!tr}
-                  style={{ '--fill': pos * 100 + '%' } as React.CSSProperties}
-                  onChange={(ev) => jump(+ev.target.value)}
-                />
-                <span>{e.settings.duration}</span>
-              </div>
+              <span className="clock">
+                t = {fmt(tr?.t[frame] ?? 0, 4)} <small>of {e.settings.duration}</small>
+              </span>
               <button className="solver" aria-label="Solver settings" onClick={() => open('Solver settings')}>
                 <Settings2 /> RK45 <span>·</span> Settings
               </button>
             </div>
+            <div className="timeline">
+              {tr && (
+                <>
+                  <Strata values={tr.values} />
+                  <ul aria-hidden="true">
+                    {net.genes.slice(0, 5).map((g, i) => (
+                      <li key={g.id}>
+                        <b style={{ background: tone(layerTone(i, net.genes.length)) }} />
+                        {g.name}
+                      </li>
+                    ))}
+                  </ul>
+                  <i style={{ left: pos * 100 + '%' }} />
+                </>
+              )}
+              <input
+                type="range"
+                aria-label="Timeline"
+                min={0}
+                max={n}
+                value={frame}
+                disabled={!tr}
+                onChange={(ev) => jump(+ev.target.value)}
+              />
+            </div>
           </div>
           <div className="footnote">
-            <span>{opts?.[1] ?? 'Select a gene or interaction to edit its parameters.'}</span>
+            <span>The bands stack the expression of each gene over time. Drag across them to scrub.</span>
             <span>{tr ? tr.steps + ' steps · ' + tr.rejected + ' rejected' : ''}</span>
           </div>
         </section>
@@ -584,24 +603,7 @@ function App() {
       </main>
       {dialog && (
         <Modal title={dialog} wide={dialog === 'Example circuits'} close={() => open(null)}>
-          {dialog === 'Example circuits' && (
-            <div className="gallery">
-              {presets.map(([title, caption, doi], i) => (
-                <div key={title}>
-                  <button onClick={() => replace(preset(i))}>
-                    {i === 10 ? <Plus size={45} /> : <Graph net={preset(i).net} />}
-                    <strong>{title}</strong>
-                    <p>{caption}</p>
-                  </button>
-                  {doi && (
-                    <a href={'https://doi.org/' + doi} target="_blank" rel="noreferrer">
-                      Original study ↗
-                    </a>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          {dialog === 'Example circuits' && <Gallery load={replace} />}
           {dialog === 'Solver settings' && <Solver e={e} edit={edit} count={count} setCount={setCount} />}
           {dialog === 'Input signal' && <Signal e={e} edit={edit} />}
           {dialog === 'Save experiment' && (
