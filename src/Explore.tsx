@@ -29,7 +29,7 @@ const titles = {
 const captions = {
   map: 'Vary one or two parameters on a regular grid. Each cell summarises the observed behaviour across starts.',
   sample:
-    'Sample kinetic parameters independently or by Latin hypercube. The plot shows the first two dimensions.',
+    'Sample kinetic parameters independently, by Latin hypercube or along a Sobol sequence. The plot shows the first two dimensions.',
   basin:
     'Vary initial levels on a grid. Colours group endpoints and oscillatory profiles that agree within tolerance.',
   sweep:
@@ -191,7 +191,7 @@ function Session({ experiment, load }: Props) {
   const distributions = s.axes.map((a) => (a.log ? 'log' : 'linear'))
   const sampling =
     mode === 'sample'
-      ? (s.lhs ? 'Latin hypercube' : 'Independent random') +
+      ? { lhs: 'Latin hypercube', sobol: 'Shifted Sobol sequence', uniform: 'Independent random' }[s.design] +
         ' · ' +
         [...new Set(distributions)].map((a) => (a === 'log' ? 'log-uniform' : 'uniform')).join(' and ')
       : isGrid
@@ -399,7 +399,7 @@ function Session({ experiment, load }: Props) {
                         title={'Select first ' + key + ' result'}
                         onClick={() => select(points.findIndex((point) => group(point) === key))}
                       >
-                        <i style={{ background: color(key) }} />
+                        <i className={/^un/.test(key) ? 'ex-hatch' : ''} style={{ backgroundColor: color(key) }} />
                         {key} <b>{pct(value / total)}</b>
                       </button>
                     ))}

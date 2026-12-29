@@ -1,6 +1,6 @@
 import type { Experiment } from '../types'
 import { zoo } from '../acdc'
-import { generator, grid, interpolate, sample, similarity } from './math'
+import { generator, grid, interpolate, sample, similarity, type Design } from './math'
 import { measure, sweep, type SweepPoint } from './sweep'
 
 export type Mode = 'map' | 'sample' | 'basin' | 'sweep' | 'tree'
@@ -16,7 +16,7 @@ export interface Study {
   axes: Axis[]
   n: number
   starts: number
-  lhs: boolean
+  design: Design
   screen: boolean
   signal: Range
   levels: number
@@ -111,7 +111,7 @@ export function configure(base: Experiment, mode: Mode): Study {
     n,
     screen: false,
     starts: mode === 'sample' ? 4 : mode === 'map' ? 3 : 1,
-    lhs: true,
+    design: 'lhs',
     signal,
     levels: 11,
     peers: [],
@@ -201,7 +201,7 @@ export const count = (s: Study) =>
 
 export function coordinates(s: Study) {
   if (s.mode === 'tree' || s.mode === 'sample')
-    return sample(s.n, s.axes.length, s.base.seed, s.lhs).map((row) =>
+    return sample(s.n, s.axes.length, s.base.seed, s.design).map((row) =>
       row.map((u, i) => {
         const a = s.axes[i]
         return interpolate(a.lo, a.hi, u, a.log)

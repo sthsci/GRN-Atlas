@@ -8,8 +8,52 @@ export function generator(seed: number) {
   }
 }
 
-export function sample(n: number, dimensions: number, seed: number, lhs: boolean): number[][] {
+export type Design = 'lhs' | 'sobol' | 'uniform'
+
+const joeKuo: [degree: number, coefficients: number, initial: number[]][] = [
+  [1, 0, [1]],
+  [2, 1, [1, 3]],
+  [3, 1, [1, 3, 1]],
+  [3, 2, [1, 1, 1]],
+  [4, 1, [1, 1, 3, 3]],
+  [4, 4, [1, 3, 5, 13]],
+  [5, 2, [1, 1, 5, 5, 17]],
+]
+
+function directions(dimension: number) {
+  if (!dimension) return Array.from({ length: 32 }, (_, i) => (1 << (31 - i)) >>> 0)
+  const [s, a, m] = joeKuo[dimension - 1]
+  const v = m.map((value, i) => (value << (31 - i)) >>> 0)
+  for (let i = s; i < 32; i++) {
+    v[i] = v[i - s] ^ (v[i - s] >>> s)
+    for (let k = 1; k < s; k++) if ((a >> (s - 1 - k)) & 1) v[i] ^= v[i - k]
+    v[i] >>>= 0
+  }
+  return v
+}
+
+export function sobol(n: number, dimensions: number, shift: number[] = []): number[][] {
+  if (dimensions > joeKuo.length + 1) throw new Error('Sobol sampling supports up to eight parameters.')
+  const v = Array.from({ length: dimensions }, (_, j) => directions(j))
+  const state = v.map((_, j) => shift[j] ?? 0)
+  return Array.from({ length: n }, (_, i) => {
+    if (i) {
+      const bit = 31 - Math.clz32(i & -i)
+      state.forEach((x, j) => (state[j] = (x ^ v[j][bit]) >>> 0))
+    }
+    return state.map((x) => x / 2 ** 32)
+  })
+}
+
+export function sample(n: number, dimensions: number, seed: number, design: Design): number[][] {
   const rand = generator(seed)
+  if (design === 'sobol')
+    return sobol(
+      n,
+      dimensions,
+      Array.from({ length: dimensions }, () => Math.floor(rand() * 2 ** 32))
+    )
+  const lhs = design === 'lhs'
   const points = Array.from({ length: n }, () => Array<number>(dimensions))
   for (let j = 0; j < dimensions; j++) {
     const strata = points.map((_, i) => i)
