@@ -16,6 +16,8 @@ export interface ReferenceLevel {
   down: number[]
   upAmplitude: number
   downAmplitude: number
+  upSettling?: boolean
+  downSettling?: boolean
 }
 
 export const reference: Record<string, ReferenceLevel[]> = sweeps
