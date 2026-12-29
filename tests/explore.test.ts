@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { preset } from '../src/presets'
 import { classify, simulate } from '../src/engine'
-import { grid, sample, similarity } from '../src/explore/math'
+import { grid, sample, similarity, sobol } from '../src/explore/math'
 import { sweep } from '../src/explore/sweep'
 import {
   configure,
@@ -15,14 +15,28 @@ import {
 } from '../src/explore/study'
 
 it('samples each Latin-hypercube stratum exactly once for every parameter', () => {
-  const rows = sample(12, 4, 42, true)
-  expect(rows).toEqual(sample(12, 4, 42, true))
-  expect(rows).not.toEqual(sample(12, 4, 7, true))
+  const rows = sample(12, 4, 42, 'lhs')
+  expect(rows).toEqual(sample(12, 4, 42, 'lhs'))
+  expect(rows).not.toEqual(sample(12, 4, 7, 'lhs'))
   for (let i = 0; i < 4; i++) expect(new Set(rows.map((r) => Math.floor(12 * r[i]))).size).toBe(12)
-  expect(sample(12, 4, 42, false)).not.toEqual(rows)
+  expect(sample(12, 4, 42, 'uniform')).not.toEqual(rows)
   expect(grid(0.01, 100, 5, true)[2]).toBeCloseTo(1)
   expect(grid(0, 10, 3, false)).toEqual([0, 5, 10])
   expect(() => grid(0, 1, 10, true)).toThrow()
+})
+
+it('matches the SciPy Sobol sequence and keeps its balance after a seeded shift', () => {
+  const points = sobol(128, 8)
+  const scaled = (i: number) => points[i].map((u) => u * 128)
+  expect(scaled(1)).toEqual(Array(8).fill(64))
+  expect(scaled(5)).toEqual([112, 112, 16, 48, 112, 80, 112, 48])
+  expect(scaled(77)).toEqual([107, 107, 1, 99, 107, 65, 29, 83])
+  expect(scaled(127)).toEqual([1, 85, 71, 81, 61, 43, 31, 9])
+  const shifted = sample(128, 8, 42, 'sobol')
+  expect(shifted).toEqual(sample(128, 8, 42, 'sobol'))
+  expect(shifted).not.toEqual(sample(128, 8, 7, 'sobol'))
+  for (let j = 0; j < 8; j++) expect(new Set(shifted.map((r) => Math.floor(128 * r[j]))).size).toBe(128)
+  expect(() => sobol(4, 9)).toThrow()
 })
 
 it('carries forward endpoints through the upper turning point and back', () => {
