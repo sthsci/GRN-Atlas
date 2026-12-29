@@ -109,6 +109,7 @@ function App() {
   const active = net.genes.length > 0
   function navigate(p: Page) {
     changePage(p)
+    tell('')
     play(false)
     hover(undefined)
     open(null)
@@ -156,7 +157,7 @@ function App() {
     const openHash = () => {
       if (location.hash.startsWith('#model='))
         fromShare(location.hash)
-          .then((next) => replace(next))
+          .then((next) => replace(next.e, next.count))
           .catch(() => tell('This link does not contain a valid experiment.'))
     }
     openHash()
@@ -232,7 +233,7 @@ function App() {
   async function save(title: string) {
     try {
       const obj = { ...e, net: { ...net, name: title.trim() || net.name } }
-      await library('save', { time: Date.now(), e: obj })
+      await library('save', { time: Date.now(), e: obj, count })
       open(null)
       tell('Experiment saved on this device.')
     } catch {
@@ -248,14 +249,24 @@ function App() {
     focus,
     onSignal: () => open('Input signal'),
   }
-  const opts = presets.find((a) => a[0] === net.name)
+  const opts = presets.find(([title], i) => {
+    if (title !== net.name) return false
+    const template = preset(i).net
+    return (
+      template.genes.length === net.genes.length &&
+      template.edges.length === net.edges.length &&
+      template.edges.every((a) =>
+        net.edges.some((b) => a.from === b.from && a.to === b.to && a.sign === b.sign)
+      )
+    )
+  })
   const jump = (i: number) => {
     play(false)
     scrub(i / Math.max(1, n))
   }
   const saveFigure = (type: string, kind: 'svg' | 'png') => {
     const svg = document.querySelector<SVGSVGElement>(`[data-figure="${type}"]`)
-    if (svg) figure(svg, kind, e).catch(() => tell('The figure could not be exported.'))
+    if (svg) figure(svg, kind, e, count).catch(() => tell('The figure could not be exported.'))
   }
   return (
     <div className={'app' + (dark ? ' dark' : '') + (clean ? ' clean' : '')}>
@@ -273,7 +284,7 @@ function App() {
             ))}
           </nav>
           <div className="tools global">
-            <button className="openBtn" onClick={showLibrary}>
+            <button className="openBtn" aria-label="Experiments" onClick={showLibrary}>
               <FolderOpen />
               <span>Experiments</span>
             </button>
@@ -331,7 +342,7 @@ function App() {
                 label="Duplicate circuit"
                 onClick={() => {
                   pinTo(e)
-                  replace({ ...e, net: { ...net, name: net.name.slice(0, 72) + ' copy' } })
+                  replace({ ...e, net: { ...net, name: net.name.slice(0, 72) + ' copy' } }, count)
                   tell('Original pinned. Edit the copy and open Compare.')
                 }}
               >
@@ -500,45 +511,45 @@ function App() {
                 })
               }}
             />
-          </div>
-          <div className="transport">
-            <div className="tools">
-              <Icon label="Restart" disabled={!tr} onClick={() => jump(0)}>
-                <SkipBack />
-              </Icon>
-              <button
-                className="primary play"
-                disabled={!tr}
-                aria-label={playing ? 'Pause' : 'Play'}
-                onClick={() => play(!playing)}
-              >
-                {playing ? <Pause /> : <Play />}
+            <div className="transport">
+              <div className="tools">
+                <Icon label="Restart" disabled={!tr} onClick={() => jump(0)}>
+                  <SkipBack />
+                </Icon>
+                <button
+                  className="primary play"
+                  disabled={!tr}
+                  aria-label={playing ? 'Pause' : 'Play'}
+                  onClick={() => play(!playing)}
+                >
+                  {playing ? <Pause /> : <Play />}
+                </button>
+                <select aria-label="Playback speed" value={speed} onChange={(ev) => rate(+ev.target.value)}>
+                  {[0.25, 0.5, 1, 2, 4].map((v) => (
+                    <option key={v} value={v}>
+                      {v}×
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="timeline">
+                <span>t = {fmt(tr?.t[frame] ?? 0, 4)}</span>
+                <input
+                  type="range"
+                  aria-label="Timeline"
+                  min={0}
+                  max={n}
+                  value={frame}
+                  disabled={!tr}
+                  style={{ '--fill': pos * 100 + '%' } as React.CSSProperties}
+                  onChange={(ev) => jump(+ev.target.value)}
+                />
+                <span>{e.settings.duration}</span>
+              </div>
+              <button className="solver" aria-label="Solver settings" onClick={() => open('Solver settings')}>
+                <Settings2 /> RK45 <span>·</span> Settings
               </button>
-              <select aria-label="Playback speed" value={speed} onChange={(ev) => rate(+ev.target.value)}>
-                {[0.25, 0.5, 1, 2, 4].map((v) => (
-                  <option key={v} value={v}>
-                    {v}×
-                  </option>
-                ))}
-              </select>
             </div>
-            <div className="timeline">
-              <span>t = {fmt(tr?.t[frame] ?? 0, 4)}</span>
-              <input
-                type="range"
-                aria-label="Timeline"
-                min={0}
-                max={n}
-                value={frame}
-                disabled={!tr}
-                style={{ '--fill': pos * 100 + '%' } as React.CSSProperties}
-                onChange={(ev) => jump(+ev.target.value)}
-              />
-              <span>{e.settings.duration}</span>
-            </div>
-            <button className="solver" onClick={() => open('Solver settings')}>
-              <Settings2 /> RK45 <span>·</span> Settings
-            </button>
           </div>
           <div className="footnote">
             <span>{opts?.[1] ?? 'Select a gene or interaction to edit its parameters.'}</span>
@@ -635,7 +646,6 @@ function App() {
                         const starts = JSON.parse(raw).starts
                         replace(parsed, Array.isArray(starts) ? clamp(starts.length, 1, 24) : 1)
                       } catch (ex) {
-                        fail('')
                         open(null)
                         tell(err(ex))
                       }
@@ -647,7 +657,7 @@ function App() {
               {!records.length && <p>Use Save to keep a copy of a circuit here.</p>}
               {records.map((r) => (
                 <div className="row record" key={r.time}>
-                  <button onClick={() => replace(r.e)}>
+                  <button onClick={() => replace(r.e, r.count)}>
                     {r.e.net.name}
                     <small>{new Date(r.time).toLocaleString()}</small>
                   </button>
@@ -708,7 +718,7 @@ function App() {
               <button
                 onClick={async () => {
                   try {
-                    const url = await share(e)
+                    const url = await share(e, count)
                     setLink(url)
                     await navigator.clipboard.writeText(url)
                   } catch {

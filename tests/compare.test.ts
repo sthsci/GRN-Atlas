@@ -47,6 +47,14 @@ describe('Paired circuit comparison', () => {
     expect(x.net.genes[0].rate).not.toBe(a.net.genes[0].rate)
   })
 
+  it('groups phase-shifted starts on the same repressilator cycle', () => {
+    const a = preset(0)
+    const r = analyse({ mode: 'pair', pair: [a, a] }, () => {})
+    if (r.mode !== 'pair') throw Error('Wrong comparison result')
+    expect(r.models[0].label).toBe('oscillatory')
+    expect(r.models[0].observed).toBe(1)
+  })
+
   it('resolves the two point attractors seen in the toggle switch', () => {
     const a = preset(1)
     const r = analyse({ mode: 'pair', pair: [a, a] }, () => {})

@@ -213,7 +213,8 @@ export function coordinates(s: Study) {
 
 function stateKey(p: SweepPoint) {
   if (p.label === 'unresolved') return null
-  if (p.label === 'oscillatory') return { cycle: true, features: [...p.mean, ...p.amplitude, p.period ?? 0] }
+  if (p.label === 'oscillatory')
+    return { cycle: true, features: [...(p.cycleMean ?? p.mean), ...p.amplitude, p.period ?? 0] }
   if (p.stability !== 'stable') return null
   return { cycle: false, features: p.final }
 }

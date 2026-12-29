@@ -108,7 +108,7 @@ function Readout({ model, gene }: { model: Summary; gene: number }) {
           <dd>{f.period ? fmt(f.period) : '—'}</dd>
         </div>
         <div>
-          <dt>Attractors seen</dt>
+          <dt>Observed groups</dt>
           <dd>{model.observed || '—'}</dd>
         </div>
       </dl>

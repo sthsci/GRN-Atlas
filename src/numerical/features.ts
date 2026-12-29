@@ -3,7 +3,8 @@ import { examine, norm, root, type Field } from './stability'
 
 function cycles(trace: Trace, gene: number, start: number) {
   const { t, values } = trace
-  let peak = -1,
+  let first = -1,
+    peak = -1,
     trough = Infinity
   const periods: number[] = [],
     amplitudes: number[] = []
@@ -14,11 +15,12 @@ function cycles(trace: Trace, gene: number, start: number) {
         periods.push(t[i] - t[peak])
         amplitudes.push(values[peak][gene] - trough)
       }
+      if (first === -1) first = i
       peak = i
       trough = v
     } else trough = Math.min(trough, v)
   }
-  return { periods, amplitudes }
+  return { periods, amplitudes, first, last: peak }
 }
 
 function hasDamping(trace: Trace, gene: number, threshold: number) {
@@ -34,7 +36,7 @@ function hasDamping(trace: Trace, gene: number, threshold: number) {
 }
 
 function sustained(trace: Trace, gene: number, start: number, threshold: number, dt: number) {
-  const { periods, amplitudes } = cycles(trace, gene, start)
+  const { periods, amplitudes, first, last } = cycles(trace, gene, start)
   if (periods.length < 4) return null
   const average = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length
   const period = average(periods),
@@ -48,7 +50,7 @@ function sustained(trace: Trace, gene: number, start: number, threshold: number,
     return null
   const endTime = trace.t.at(-1)!
   if (period * (periods.length + 2.1) < endTime - trace.t[start]) return null
-  return period
+  return { period, first, last }
 }
 
 function repeatable(trace: Trace, start: number, span: number, stats: Features, noise: number[]) {
@@ -156,9 +158,15 @@ export function characterise(e: Experiment, trace: Trace, f: Field): Features {
     .sort((i, j) => result.amplitude[j] / noise[j] - result.amplitude[i] / noise[i])
   for (const i of order) {
     if (result.amplitude[i] <= noise[i]) continue
-    const period = sustained(trace, i, start, noise[i], dt)
-    if (period !== null && repeatable(trace, start, Math.round(period / dt), result, noise)) {
-      result.period = period
+    const cycle = sustained(trace, i, start, noise[i], dt)
+    if (cycle && repeatable(trace, start, Math.round(cycle.period / dt), result, noise)) {
+      const { first, last } = cycle
+      result.period = cycle.period
+      result.cycleMean = end.map((_, j) => {
+        let sum = 0
+        for (let k = first; k < last; k++) sum += values[k][j]
+        return sum / (last - first)
+      })
       return finish('oscillatory', 'Consistent late cycles. Extend the run to check for slow damping.')
     }
   }

@@ -1,5 +1,5 @@
 import { acdc } from './acdc'
-import { experiment } from './presets'
+import { experiment, initialStates } from './presets'
 import type { Experiment, Network, Trace } from './types'
 export const version = '0.1.0'
 export const config = (e: Experiment) => ({
@@ -24,8 +24,15 @@ export function parseExperiment(json: string): Experiment {
       n.name.length <= 80,
     'model'
   )
-  check(n.genes.length <= 32 && n.edges.length <= 1056, 'network size')
+  check(
+    Array.isArray(n.genes) && Array.isArray(n.edges) && n.genes.length <= 32 && n.edges.length <= 1056,
+    'network size'
+  )
   check(n.params && typeof n.params === 'object' && !Array.isArray(n.params), 'model parameters')
+  check(
+    Object.entries(n.params).every(([key, value]) => /^log_[a-zA-Z_]+$/.test(key) && Number.isFinite(value)),
+    'parameter table'
+  )
   const ids = new Set<string>(),
     names = new Set<string>()
   for (const g of n.genes) {
@@ -63,6 +70,7 @@ export function parseExperiment(json: string): Experiment {
     const model = acdc(undefined, n.kind === 'dual')
     check(
       n.genes.map((g) => g.id).join() === model.genes.map((g) => g.id).join() &&
+        n.genes.every((g, i) => g.name === model.genes[i].name) &&
         n.edges.length === model.edges.length &&
         model.edges.every((a) =>
           n.edges.some((b) => a.from === b.from && a.to === b.to && a.sign === b.sign)
@@ -70,7 +78,8 @@ export function parseExperiment(json: string): Experiment {
       'AC–DC topology'
     )
     check(
-      Object.keys(model.params).every((k) => Number.isFinite(n.params[k])),
+      Object.keys(model.params).length === Object.keys(n.params).length &&
+        Object.keys(model.params).every((k) => Number.isFinite(n.params[k])),
       'AC–DC parameters'
     )
   }
@@ -93,6 +102,13 @@ export function parseExperiment(json: string): Experiment {
     'protocol points'
   )
   check(Number.isSafeInteger(e.seed), 'seed')
+  if (data.starts !== undefined) {
+    check(Array.isArray(data.starts) && data.starts.length >= 1 && data.starts.length <= 24, 'start count')
+    check(
+      JSON.stringify(data.starts) === JSON.stringify(initialStates(e, data.starts.length)),
+      'initial states. These must agree with the gene levels and seed'
+    )
+  }
   return { net: n, settings: p, signal: s, seed: e.seed }
 }
 export function download(name: string, content: string | Blob, type = 'text/plain') {
@@ -103,6 +119,8 @@ export function download(name: string, content: string | Blob, type = 'text/plai
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
 export function parameters(n: Network) {
+  const names = new Map(n.genes.map((g) => [g.id, g.name]))
+  names.set('S', 'S')
   return [
     'entity,parameter,value',
     ...n.genes.flatMap((g) =>
@@ -112,7 +130,9 @@ export function parameters(n: Network) {
     ),
     ...n.edges.flatMap((e) =>
       n.kind === 'hill'
-        ? (['k', 'n', 'sign'] as const).map((k) => [e.from + '->' + e.to, k, e[k]].join(','))
+        ? (['k', 'n', 'sign'] as const).map((k) =>
+            [names.get(e.from) + '->' + names.get(e.to), k, e[k]].join(',')
+          )
         : []
     ),
     ...Object.entries(n.params).map(([k, v]) => ['model', k, v].join(',')),
@@ -120,15 +140,49 @@ export function parameters(n: Network) {
 }
 export function csv(e: Experiment, traces: Trace[]) {
   return [
-    ['run', 't', 'signal', ...e.net.genes.map((g) => g.name)].join(','),
+    [
+      'run',
+      't',
+      'signal',
+      ...e.net.genes.map(({ name }) => (['run', 't', 'signal'].includes(name) ? 'gene.' + name : name)),
+    ].join(','),
     ...traces.flatMap((tr, i) => tr.t.map((t, j) => [i + 1, t, tr.signal[j], ...tr.values[j]].join(','))),
   ].join('\n')
 }
-export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: Experiment) {
+function appendKey(root: SVGSVGElement, width: number, height: number, ink: string) {
+  const labels = new Set<string>()
+  const ns = 'http://www.w3.org/2000/svg'
+  let x = 16,
+    y = height
+  for (const mark of root.querySelectorAll<SVGElement>('[data-series]')) {
+    const label = mark.dataset.series
+    if (!label || labels.has(label)) continue
+    labels.add(label)
+    const length = 42 + label.length * 8
+    if (x === 16 || x + length > width) {
+      x = 16
+      y += 22
+    }
+    const line = document.createElementNS(ns, 'path')
+    line.setAttribute('d', 'M' + x + ' ' + (y - 4) + 'h19')
+    line.style.stroke = mark.style.stroke === 'none' ? mark.style.fill : mark.style.stroke
+    line.style.strokeWidth = '3'
+    line.style.strokeDasharray = mark.style.strokeDasharray
+    const text = document.createElementNS(ns, 'text')
+    text.setAttribute('x', String(x + 24))
+    text.setAttribute('y', String(y))
+    text.style.font = '12px sans-serif'
+    text.style.fill = ink
+    text.textContent = label
+    root.append(line, text)
+    x += length
+  }
+  return labels.size ? y + 12 : height
+}
+export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: Experiment, count = 1) {
   const root = source.cloneNode(true) as SVGSVGElement
-  const { width, height } = source.viewBox.baseVal
-  root.setAttribute('width', String(width))
-  root.setAttribute('height', String(height))
+  const box = source.viewBox.baseVal
+  const width = box.width
   const nodes = Array.from(source.querySelectorAll('*'))
   root.querySelectorAll('*').forEach((copy, i) => {
     const style = getComputedStyle(nodes[i])
@@ -150,7 +204,11 @@ export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: E
     }
   })
   const description = document.createElementNS('http://www.w3.org/2000/svg', 'metadata')
-  description.textContent = JSON.stringify(config(meta))
+  const height = appendKey(root, width, box.height, getComputedStyle(source).color)
+  root.setAttribute('width', String(width))
+  root.setAttribute('height', String(height))
+  root.setAttribute('viewBox', [box.x, box.y, width, height].join(' '))
+  description.textContent = JSON.stringify({ ...config(meta), starts: initialStates(meta, count) })
   root.prepend(description)
   const xml = new XMLSerializer().serializeToString(root)
   if (kind === 'svg') return download('grn-atlas.svg', xml, 'image/svg+xml')
@@ -174,15 +232,17 @@ async function compressed(data: Uint8Array<ArrayBuffer>, decode = false) {
     .pipeThrough(decode ? new DecompressionStream('gzip') : new CompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
-export async function share(e: Experiment) {
-  const bytes = await compressed(new TextEncoder().encode(JSON.stringify(config(e))))
+export async function share(e: Experiment, count = 1) {
+  const bytes = await compressed(new TextEncoder().encode(JSON.stringify({ ...config(e), count })))
   return location.href.split('#')[0] + '#model=' + btoa(String.fromCharCode(...bytes))
 }
 export async function fromShare(hash: string) {
   const bytes = Uint8Array.from(atob(hash.slice(7)), (c) => c.charCodeAt(0))
-  return parseExperiment(new TextDecoder().decode(await compressed(bytes, true)))
+  const json = new TextDecoder().decode(await compressed(bytes, true))
+  const count = JSON.parse(json).count
+  return { e: parseExperiment(json), count: Number.isInteger(count) && count > 0 && count <= 24 ? count : 1 }
 }
-export type Saved = { time: number; e: Experiment }
+export type Saved = { time: number; e: Experiment; count?: number }
 export async function library(action: 'save' | 'list' | 'remove', record?: Saved): Promise<Saved[]> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open('grn-atlas-library', 1)

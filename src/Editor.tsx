@@ -85,7 +85,6 @@ export function NetworkPanel({ e, edit, sel, select, hover, focus, onSignal }: P
   const [adding, add] = useState(false)
   const hill = net.kind === 'hill'
   function addGene() {
-    const index = genes.length
     const name = ['X', 'Y', 'Z', ...Array.from({ length: 33 }, (_, i) => 'G' + (i + 1))].find((v) =>
       genes.every((g) => g.name !== v)
     )!
@@ -100,93 +99,98 @@ export function NetworkPanel({ e, edit, sel, select, hover, focus, onSignal }: P
   const [folded, fold] = useState(false)
   return (
     <aside className="circuit panel">
-      <div className="row section-head">
-        <h3>Network</h3>
-        <div className="tools">
-          {hill && (
-            <Icon
-              label="Arrange nodes"
-              disabled={genes.length === 0}
-              onClick={() => edit((d) => layout(d.net))}
-            >
-              <Organize />
+      <div className="networkMain">
+        <div className="row section-head">
+          <h3>Network</h3>
+          <div className="tools">
+            {hill && (
+              <Icon
+                label="Arrange nodes"
+                disabled={genes.length === 0}
+                onClick={() => edit((d) => layout(d.net))}
+              >
+                <Organize />
+              </Icon>
+            )}
+            <Icon label={folded ? 'Expand network' : 'Collapse network'} onClick={() => fold(!folded)}>
+              {folded ? <ChevronDown /> : <ChevronUp />}
             </Icon>
-          )}
-          <Icon label={folded ? 'Expand network' : 'Collapse network'} onClick={() => fold(!folded)}>
-            {folded ? <ChevronDown /> : <ChevronUp />}
-          </Icon>
+          </div>
         </div>
-      </div>
-      {!folded && (
-        <>
-          <div className="plotter">
-            {genes.length ? (
-              <Graph
-                net={net}
-                selected={sel.edge == null ? sel.gene : undefined}
-                highlighted={focus}
-                activeEdge={sel.edge}
-                onGene={(id) => (id === 'S' ? onSignal() : select({ gene: id }))}
-                onEdge={(i) => select({ gene: edges[i].to, edge: i })}
-                onHover={hover}
-                onMove={
-                  hill
-                    ? (id, p) =>
-                        edit((d) => {
-                          Object.assign(
-                            d.net.genes.find((g) => g.id === id)!,
-                            { x: p.x, y: p.y }
-                          )
-                        })
-                    : undefined
-                }
-              />
-            ) : (
-              <div className="empty">
-                <strong>Start with a gene</strong>
-                <p>Connect genes to create feedback.</p>
+        {!folded && (
+          <>
+            <div className="plotter">
+              {genes.length ? (
+                <Graph
+                  net={net}
+                  selected={sel.edge == null ? sel.gene : undefined}
+                  highlighted={focus}
+                  activeEdge={sel.edge}
+                  onGene={(id) => (id === 'S' ? onSignal() : select({ gene: id }))}
+                  onEdge={(i) => select({ gene: edges[i].to, edge: i })}
+                  onHover={hover}
+                  onMove={
+                    hill
+                      ? (id, p) =>
+                          edit((d) => {
+                            Object.assign(
+                              d.net.genes.find((g) => g.id === id)!,
+                              { x: p.x, y: p.y }
+                            )
+                          })
+                      : undefined
+                  }
+                />
+              ) : (
+                <div className="empty">
+                  <strong>Start with a gene</strong>
+                  <p>Connect genes to create feedback.</p>
+                </div>
+              )}
+            </div>
+            <div className="connections">
+              <span>
+                <ArrowRight />
+                Activation
+              </span>
+              <span>
+                <svg viewBox="0 0 24 20">
+                  <path d="M2 10h18m0-7v14" stroke="currentColor" strokeWidth="2" />
+                </svg>
+                Repression
+              </span>
+            </div>
+            {hill && (
+              <div className="edits">
+                <button onClick={addGene} disabled={genes.length >= 32}>
+                  <Plus />
+                  Gene
+                </button>
+                <button disabled={!genes.length} onClick={() => add(!adding)}>
+                  <Link2 />
+                  Interaction
+                </button>
               </div>
             )}
-          </div>
-          <div className="connections">
-            <span>
-              <ArrowRight />
-              Activation
-            </span>
-            <span>
-              <svg viewBox="0 0 24 20">
-                <path d="M2 10h18m0-7v14" stroke="currentColor" strokeWidth="2" />
-              </svg>
-              Repression
-            </span>
-          </div>
-          {hill && (
-            <div className="edits">
-              <button onClick={addGene} disabled={genes.length >= 32}>
-                <Plus />
-                Gene
-              </button>
-              <button disabled={!genes.length} onClick={() => add(!adding)}>
-                <Link2 />
-                Interaction
-              </button>
-            </div>
-          )}
-          {hill && adding && genes.length > 0 && (
-            <LinkForm
-              key={sel.gene}
-              net={net}
-              initial={sel.gene}
-              cancel={() => add(false)}
-              save={(edge) => {
-                edit((d) => d.net.edges.push(edge))
-                add(false)
-                select({ gene: edge.to, edge: edges.length })
-              }}
-            />
-          )}
-        </>
-      )}
+            {hill && adding && genes.length > 0 && (
+              <LinkForm
+                key={sel.gene}
+                net={net}
+                initial={sel.gene}
+                cancel={() => add(false)}
+                save={(edge) => {
+                  edit((d) => {
+                    d.net.edges.push(edge)
+                    if (edge.from === 'S' && !edges.some((a) => a.from === 'S')) layout(d.net)
+                  })
+                  add(false)
+                  select({ gene: edge.to, edge: edges.length })
+                }}
+              />
+            )}
+          </>
+        )}
+      </div>
       <div className="block">
         <div className="row">
           <h3>Model</h3>

@@ -54,6 +54,7 @@ export interface Trace {
 export interface Features {
   label: 'equilibrium' | 'oscillatory' | 'damped' | 'unresolved'
   mean: number[]
+  cycleMean?: number[]
   variance: number[]
   min: number[]
   max: number[]

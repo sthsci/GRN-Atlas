@@ -170,6 +170,7 @@ export function MapChart({ s, report: { points }, index, gene, select, metric }:
               key={i}
               transform={'translate(' + getX(i, p) + ' ' + getY(i, p) + ')'}
               fill={fill}
+              data-series={scalar ? (i === 0 ? metric + ' · ' + fmt(lo) + ' to ' + fmt(hi) : undefined) : key}
               {...mark(i, select)}
             >
               <title>
@@ -234,6 +235,7 @@ export function SweepChart({ s, report: { points }, index, gene, select }: Props
                 strokeOpacity=".55"
               />
               <polyline
+                data-series={down ? 'Decreasing' : 'Increasing'}
                 points={line(ids, 'mean')}
                 fill="none"
                 strokeWidth="2.2"

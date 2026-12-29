@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { memo, useState, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import katex from 'katex'
@@ -68,7 +68,7 @@ export function Modal({
     </dialog>
   )
 }
-export function MathText({ tex }: { tex: string }) {
+export const MathText = memo(function MathText({ tex }: { tex: string }) {
   return (
     <span
       className="formula"
@@ -77,7 +77,7 @@ export function MathText({ tex }: { tex: string }) {
       }}
     />
   )
-}
+})
 export function Numeric({
   label,
   value,

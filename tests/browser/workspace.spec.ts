@@ -204,6 +204,8 @@ test.describe('mobile layout', () => {
     page,
   }, info) => {
     await expect(phase(page)).toBeVisible()
+    await expect(series(page)).toBeInViewport({ ratio: 0.8 })
+    await expect(button(page, 'Experiments')).toBeVisible()
     await capture(page, info, 'mobile-simulator')
     await example(page, 'Toggle switch')
     await expect(phase(page)).toBeVisible()
@@ -236,4 +238,39 @@ test('compares matched signal sweeps and opens the response similarity tree', as
   await expect(page.getByRole('img', { name: 'Average linkage dendrogram' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Principal component scores' })).toBeVisible()
   await capture(page, info, 'response-tree')
+})
+
+test('exports labelled vector and raster plots and restores a seeded ensemble', async ({ page }) => {
+  await button(page, 'Solver settings').click()
+  const count = numeric(page, 'Initial conditions')
+  await count.fill('3')
+  await count.press('Enter')
+  await button(page, 'Close').click()
+  const starts = page.getByLabel('Selected start').locator('option')
+  await expect(starts).toHaveCount(3)
+  await button(page, 'Export').click()
+  for (const format of ['SVG', 'PNG']) {
+    const wait = page.waitForEvent('download')
+    await button(page, format).first().click()
+    const bytes = await readFile(await (await wait).path())
+    if (format === 'SVG') {
+      const text = bytes.toString()
+      expect(text).toContain('<metadata>')
+      for (const name of ['X', 'Y', 'Z']) expect(text).toContain('>' + name + '</text>')
+    } else {
+      expect(bytes.subarray(1, 4).toString()).toBe('PNG')
+      expect(bytes.readUInt32BE(16)).toBeGreaterThan(1800)
+    }
+  }
+  await button(page, 'Close').click()
+  const data = await exportExperiment(page)
+  expect(JSON.parse(data.toString()).starts).toHaveLength(3)
+  await example(page, 'Toggle switch')
+  await expect(starts).toHaveCount(0)
+  await button(page, 'Experiments').click()
+  await page
+    .locator('dialog input[type=file]')
+    .setInputFiles({ name: 'ensemble.json', mimeType: 'application/json', buffer: data })
+  await expect(starts).toHaveCount(3)
+  await expect(series(page).locator('g[clip-path] path')).toHaveCount(9)
 })

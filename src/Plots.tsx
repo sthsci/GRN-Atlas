@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState, useEffect } from 'react'
-import { scaleLinear, line, ticks, contours, geoPath, geoIdentity } from 'd3'
+import { scaleLinear, line, contours } from 'd3'
 import type { Experiment, Trace, Equilibrium, Features } from './types'
 import { clamp, colour, fmt } from './presets'
 import { rhs } from './engine'
@@ -219,6 +219,7 @@ export function TimePlot({
             <path
               d={path(tr.signal.slice(from, to + 1).map((v, j) => [x(tr.t[j + from]), y(v)])) ?? ''}
               stroke="var(--ochre)"
+              data-series="Input S"
               strokeDasharray="5 4"
               strokeWidth="1.7"
             />
@@ -227,6 +228,9 @@ export function TimePlot({
             row.map((d, i) => (
               <path
                 key={j + '-' + i}
+                data-series={
+                  j === run && !hidden.includes(e.net.genes[i].id) ? e.net.genes[i].name : undefined
+                }
                 d={d}
                 stroke={colour(i)}
                 strokeWidth={focus === e.net.genes[i].id ? 3 : 2.2}
@@ -318,14 +322,34 @@ function Field({
     at(l + ((r - l) * ((k % n) + 0.5)) / n, t + ((b - t) * (Math.floor(k / n) + 0.5)) / n)
   )
   const contour = contours().size([n, n]).thresholds([0])
-  const draw = geoPath(geoIdentity())
+  function zeroLines(idx: number) {
+    const shape = contour(values.map((v) => v[idx]))[0]
+    return shape.coordinates
+      .flatMap((poly) =>
+        poly.map((ring) => {
+          let pen = false
+          return ring
+            .map(([u, v]) => {
+              if (u <= 0 || v <= 0 || u >= n || v >= n) {
+                pen = false
+                return ''
+              }
+              const cmd = pen ? 'L' : 'M'
+              pen = true
+              return cmd + u + ',' + v
+            })
+            .join('')
+        })
+      )
+      .join('')
+  }
   return (
     <g>
       {vectors}
       {[i, j].map((idx) => (
         <path
           key={idx}
-          d={draw(contour(values.map((v) => v[idx]))[0]) ?? ''}
+          d={zeroLines(idx)}
           transform={`translate(${l} ${t}) scale(${(r - l) / n} ${(b - t) / n})`}
           vectorEffect="non-scaling-stroke"
           stroke={colour(idx)}
@@ -341,7 +365,6 @@ export function Phase({
   e,
   runs,
   frame,
-  focus,
   setInitial,
   run = 0,
 }: Linked & { setInitial: (i: number, j: number, x: number, y: number) => void; run?: number }) {
@@ -369,10 +392,11 @@ export function Phase({
           v[i] * Math.cos(angle) - v[j] * Math.sin(angle),
           v[z] - 0.32 * (v[i] * Math.sin(angle) + v[j] * Math.cos(angle)),
         ]
-  const projected = runs.traces.flatMap((tr) => tr.values.map(project))
+  const projected = z === -1 ? [] : runs.traces.flatMap((tr) => tr.values.map(project))
   const bound = (axis: number, sign: number) =>
     projected.reduce((m, v) => Math.max(m, sign * v[axis]), 0) * 1.1
-  const x = scale(z !== -1 ? -bound(0, -1) : 0, z === -1 ? max(i) : bound(0, 1) || 1, 55, w - 18).nice(5)
+  const left = z === -1 && max(j) < 0.1 ? 75 : 55
+  const x = scale(z !== -1 ? -bound(0, -1) : 0, z === -1 ? max(i) : bound(0, 1) || 1, left, w - 18).nice(5)
   const y = scale(z !== -1 ? -bound(1, -1) : 0, z === -1 ? max(j) : bound(1, 1) || 1, h - 43, 9).nice(4)
   const select = (
     axis: number,
@@ -422,7 +446,7 @@ export function Phase({
           const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(
             ev.currentTarget.getScreenCTM()!.inverse()
           )
-          if (z === -1 && p.x >= 55 && p.y <= h - 43 && p.y >= 9 && p.x <= w - 18)
+          if (z === -1 && p.x >= left && p.y <= h - 43 && p.y >= 9 && p.x <= w - 18)
             setInitial(i, j, +x.invert(p.x).toPrecision(4), +y.invert(p.y).toPrecision(4))
         }}
       >

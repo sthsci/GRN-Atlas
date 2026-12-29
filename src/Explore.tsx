@@ -425,8 +425,8 @@ function Session({ experiment, load }: Props) {
                   )}
                   {incomplete > 0 && (
                     <small>
-                      {incomplete} points include unresolved or failed runs. {failed} include integration
-                      errors.
+                      {incomplete} of {total} points with unresolved or failed runs · {failed} with
+                      integration errors.
                     </small>
                   )}
                   {mode !== 'sweep' && mode !== 'basin' && (

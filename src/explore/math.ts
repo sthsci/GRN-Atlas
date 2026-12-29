@@ -65,7 +65,7 @@ export function similarity(rows: number[][]) {
   const dot = (x: number[], y: number[]) => x.reduce((s, v, i) => s + v * y[i], 0)
   const gram = z.map((row) => z.map((other) => dot(row, other)))
   const sumSquares = gram.reduce((s, r, i) => s + r[i], 0)
-  const dist = z.map((r, i) =>
+  const dist = z.map((_, i) =>
     z.map((_, j) => Math.sqrt(Math.max(0, gram[i][i] + gram[j][j] - 2 * gram[i][j])))
   )
   const forest: Branch[] = z.map((_, i) => ({ members: [i], height: 0 }))
