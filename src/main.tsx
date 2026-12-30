@@ -78,7 +78,7 @@ function App() {
   const [sel, select] = useState<Selection>(first(e)),
     [focus, hover] = useState<string>()
   const [spatial, setSpatial] = useState(false)
-  const phaseMode = { spatial, setSpatial }
+  const phaseMode = (workspace: Page) => ({ spatial: spatial && page === workspace, setSpatial })
   const [dark, night] = useState(false),
     [clean, publish] = useState(false)
   const [results, receive] = useState<{ model: Experiment; data: Runs } | null>(null)
@@ -469,7 +469,7 @@ function App() {
                     <div className="bottomPlot">
                       {net.genes.length > 1 && (
                         <Phase
-                          mode={phaseMode}
+                          mode={phaseMode('Simulator')}
                           scrub={jump}
                           key={net.genes.length}
                           e={e}
@@ -606,7 +606,7 @@ function App() {
                 <Diagram
                   key={JSON.stringify(diagram)}
                   experiment={diagram}
-                  mode={phaseMode}
+                  mode={phaseMode('Phase diagram')}
                   load={replace}
                   choose={() => open('Example circuits')}
                 />

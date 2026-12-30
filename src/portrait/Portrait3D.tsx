@@ -133,10 +133,7 @@ export default function Portrait3D({ traces, genes, axes, frame, run, scrub }: P
       if (e.key === 'Escape') expand(false)
     }
     document.addEventListener('keydown', close)
-    return () => {
-      document.removeEventListener('keydown', close)
-      box.hidePopover?.()
-    }
+    return () => document.removeEventListener('keydown', close)
   }, [expanded])
   function reset() {
     controls.current?.reset()
