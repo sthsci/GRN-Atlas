@@ -1,4 +1,4 @@
-<img src="public/mark.svg" align="right" width="64" height="64" alt="GRN Atlas logo">
+<img src="docs/assets/grn-atlas.webp" align="right" width="22%" alt="GRN Atlas — a philosopher studying a circuit where A activates B and B inhibits A">
 
 # GRN Atlas
 
