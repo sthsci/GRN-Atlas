@@ -67,17 +67,24 @@ export function equations(net: Network): string[] {
     const { basal, rate, decay } = net.genes[i]
     const gates = edges.map(({ source, sign, k, n }) => {
       const v = source < 0 ? 'S' : names[source]
-      const term = sign === 1 ? v : numberTex(k)
-      const pow = (a: string) => (n === 1 ? a : '(' + a + ')^{' + numberTex(n) + '}')
-      return '\\frac{' + pow(term) + '}{' + pow(numberTex(k)) + '+' + pow(v) + '}'
+      const power = (base: string) => {
+        if (n === 1 || base === '1') return base
+        return (base.includes('times') ? '(' + base + ')' : base) + '^{' + numberTex(n) + '}'
+      }
+      const threshold = power(numberTex(k))
+      return '\\frac{' + (sign === 1 ? power(v) : threshold) + '}{' + threshold + '+' + power(v) + '}'
     })
     let control = gates.join('\\,')
     if (gates.length > 1 && net.logic === 'or')
       control = '[1-' + gates.map((g) => '(1-' + g + ')').join('') + ']'
     if (gates.length > 1 && net.logic === 'mean')
       control = '\\frac{' + gates.join('+') + '}{' + gates.length + '}'
-    const prod =
-      (basal ? numberTex(basal) + '+' : '') + (rate === 1 && control ? '' : numberTex(rate)) + control
+    const unit = '\\frac{1}'
+    const production =
+      gates.length === 1 && control.startsWith(unit)
+        ? '\\frac{' + numberTex(rate) + '}' + control.slice(unit.length)
+        : (rate === 1 && control ? '' : numberTex(rate)) + control
+    const prod = (basal ? numberTex(basal) + '+' : '') + production
     return '\\dot{' + names[i] + '}=' + prod + '-' + (decay === 1 ? '' : numberTex(decay)) + names[i]
   })
 }

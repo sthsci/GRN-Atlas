@@ -17,53 +17,68 @@ export const presets = [
     'Repressilator',
     'Three genes repress one another in a ring. Reduce the Hill coefficients and watch the oscillations decay.',
     '10.1038/35002125',
+    'Sustained oscillation',
   ],
   [
     'Toggle switch',
     'Mutual repression gives two stable states. Swap the initial levels to select the other state.',
     '10.1038/35002131',
+    'Two stable states',
   ],
   [
     'Constitutive expression',
     'A constant source balances decay. Double the degradation rate and compare the plateau.',
-    '',
+    '10.1016/s0022-2836(02)00994-4',
+    'One steady state',
   ],
   [
     'Positive autoregulation',
     'A gene activates itself. Raise the starting level above the unstable threshold to switch it on.',
-    '',
+    '10.1093/emboj/20.10.2528',
+    'Two stable states',
   ],
   [
     'Negative autoregulation',
     'Self-repression limits expression. Increase the threshold to raise the steady state.',
-    '',
+    '10.1038/35014651',
+    'One steady state',
   ],
   [
     'Mutual activation',
     'Each gene promotes the other. Increase both starting levels to reach the high state.',
-    '',
+    '10.1016/s0955-0674(02)00314-9',
+    'Two stable states',
   ],
   [
     'Coherent feed-forward loop',
     'Two activating paths delay induction. Shorten the pulse to test the effect of the indirect path.',
     '10.1073/pnas.2133841100',
+    'Delayed response',
   ],
   [
     'Incoherent feed-forward loop',
     'A direct input and a delayed repressor generate a pulse. Slow down the repressor to widen the pulse.',
     '10.1073/pnas.2133841100',
+    'Transient pulse',
   ],
   [
     'AC–DC · HHHH',
     'A thermodynamic promoter model with a single inducer. Sweep the signal in both directions.',
     '10.1016/j.cels.2026.101715',
+    'Sustained oscillation',
   ],
   [
     'AC–DC · Two inducers',
     'The same input acts at both X and Y promoters. Compare their binding parameters.',
     '10.1016/j.cels.2026.101715',
+    'Sustained oscillation',
   ],
-  ['Blank network', 'Build a circuit by adding genes and connecting their regulators.', ''],
+  [
+    'Blank network',
+    'Build a circuit by adding genes and connecting their regulators.',
+    '',
+    'Empty',
+  ],
 ] as const
 export function experiment(net: Network): Experiment {
   const published = net.kind !== 'hill'

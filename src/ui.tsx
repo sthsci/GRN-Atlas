@@ -3,6 +3,16 @@ import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import katex from 'katex'
 import { clamp } from './presets'
+import { cutPaper } from './ink'
+export function Mark() {
+  return (
+    <svg viewBox="-20 -18 46 38" aria-hidden="true">
+      <path d={cutPaper(3, 15)} transform="translate(6 3) scale(1.05 .92)" fill="var(--t30)" />
+      <path d={cutPaper(3, 15)} fill="var(--blue)" />
+      <path d="M-8 0H4M4-6V6" stroke="var(--paper)" strokeWidth="3" fill="none" />
+    </svg>
+  )
+}
 export function Icon({
   label,
   children,
@@ -73,7 +83,7 @@ export const MathText = memo(function MathText({ tex }: { tex: string }) {
     <span
       className="formula"
       dangerouslySetInnerHTML={{
-        __html: katex.renderToString(tex, { throwOnError: false, trust: false, output: 'htmlAndMathml' }),
+        __html: katex.renderToString('\\displaystyle ' + tex, { throwOnError: false, trust: false, output: 'htmlAndMathml' }),
       }}
     />
   )

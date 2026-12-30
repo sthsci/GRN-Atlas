@@ -60,7 +60,7 @@ export function ResponsePlot({
   reveal?: boolean
   select?: (i: number) => void
 }) {
-  const { up, down } = profile
+  const { up } = profile
   const domain = [up[0].s, up.at(-1)!.s]
   const x = scaleLog().domain(domain).range([left, right])
   const series: Direction[] = reveal ? ['up', 'down'] : ['up']
@@ -70,6 +70,10 @@ export function ResponsePlot({
     .nice(4)
     .range([bottom, top])
   const curve = line<Sample>()
+    .x((d) => x(d.s))
+    .y((d) => y(d.amplitude))
+  const settled = line<Sample>()
+    .defined((d) => d.settled)
     .x((d) => x(d.s))
     .y((d) => y(d.amplitude))
   const selected = profile[direction][index]
@@ -90,14 +94,21 @@ export function ResponsePlot({
     >
       <Axes x={x} y={y} label="Inducer S · log scale" />
       {series.map((d) => (
-        <path
-          key={d}
-          d={curve(d === 'up' ? up : down) ?? ''}
-          stroke={ink[d]}
-          fill="none"
-          strokeWidth="2.3"
-          strokeDasharray={d === 'down' ? '5 4' : undefined}
-        />
+        <g key={d} stroke={ink[d]} fill="none">
+          <path d={curve(profile[d]) ?? ''} strokeWidth="0.9" strokeDasharray="1.5 2.5" />
+          <path
+            d={settled(profile[d]) ?? ''}
+            strokeWidth="2.3"
+            strokeDasharray={d === 'down' ? '5 4' : undefined}
+          />
+          {profile[d].map(
+            (v, i) =>
+              !v.settled &&
+              v.amplitude > 0.03 * peak && (
+                <circle key={i} cx={x(v.s)} cy={y(v.amplitude)} r="3" fill="var(--paper)" strokeWidth="1.2" />
+              )
+          )}
+        </g>
       ))}
       <path d={'M' + x(selected.s) + ' ' + top + 'V' + bottom} stroke="var(--muted)" strokeDasharray="2 4" />
       {series.map((d) => (
@@ -107,7 +118,7 @@ export function ResponsePlot({
           cy={y(profile[d][index].amplitude)}
           r={direction === d ? 4 : 2.5}
           fill={ink[d]}
-          stroke="var(--panel)"
+          stroke="var(--paper)"
           strokeWidth="1.2"
         />
       ))}

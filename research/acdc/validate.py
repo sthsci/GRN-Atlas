@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +10,7 @@ from scipy.integrate import solve_ivp
 
 FOLDER = Path(__file__).resolve().parents[2] / "src" / "acdc"
 DATA = json.loads((FOLDER / "parameters.json").read_text())
+FLOOR = 1e-9
 BENCHMARKS = {"HHHH": (0.003362, 0.003362), "HHNoEntry": (0.007011, 0.0)}
 
 
@@ -34,6 +36,13 @@ def system(params, signal):
     return rhs
 
 
+def settling(x):
+    """True if the range in the third quarter of a dwell differs from the last by over 10%."""
+    half = len(x) // 2
+    early, late = np.ptp(x[: half + 1]), np.ptp(x[half:])
+    return bool(max(early, late) > FLOOR and abs(early - late) > 0.1 * max(early, late))
+
+
 def integrate(params, signal, initial, duration, rtol, atol, step):
     output = np.linspace(duration / 2, duration, int(np.ceil(duration / (2 * step))) + 1)
     result = solve_ivp(
@@ -42,7 +51,7 @@ def integrate(params, signal, initial, duration, rtol, atol, step):
     )
     if not result.success or not np.isfinite(result.y).all():
         raise RuntimeError(f"Integration failed at S={signal}: {result.message}")
-    return result.y[:, -1].copy(), float(np.ptp(result.y[0]))
+    return result.y[:, -1].copy(), float(np.ptp(result.y[0])), settling(result.y[0])
 
 
 def sweep(entry, levels, dwell, rtol, atol, step):
@@ -51,22 +60,30 @@ def sweep(entry, levels, dwell, rtol, atol, step):
     state = np.zeros(3)
     for direction, indices in (("up", range(levels)), ("down", reversed(range(levels)))):
         for i in indices:
-            state, amplitude = integrate(entry["params"], signals[i], state, dwell, rtol, atol, step)
+            state, amplitude, unsettled = integrate(entry["params"], signals[i], state, dwell, rtol, atol, step)
             rows[i][direction] = [float(f"{x:.11g}") for x in state]
             rows[i][direction + "Amplitude"] = float(f"{amplitude:.9g}")
+            if unsettled:
+                rows[i][direction + "Settling"] = True
     return rows
 
 
-def validate(levels=361, duration_factor=1.0, rtol=1e-8, atol=1e-11, step=0.01):
+def submit(pool, levels=361, duration_factor=1.0, rtol=1e-8, atol=1e-11, step=0.01):
     if levels < 10 or (levels - 1) % 9:
         raise ValueError("Use a multiple of 9 plus 1 levels so S=0.1 occurs on both grids")
+    return {
+        e["id"]: pool.submit(
+            sweep, e, levels, (200 if e["id"] == "HHHH" else 300) * duration_factor, rtol, atol, step
+        )
+        for e in DATA["examples"]
+        if e["id"] in BENCHMARKS
+    }
+
+
+def validate(jobs):
     results = {}
-    for entry in DATA["examples"]:
-        name = entry["id"]
-        if name not in BENCHMARKS:
-            continue
-        dwell = (200 if name == "HHHH" else 300) * duration_factor
-        rows = sweep(entry, levels, dwell, rtol, atol, step)
+    for name, job in jobs.items():
+        rows = job.result()
         target = next(row for row in rows if row["s"] == 0.1)
         observed = [target["upAmplitude"], target["downAmplitude"]]
         print(name, target, flush=True)
@@ -80,7 +97,7 @@ def short_runs():
     examples.append(("dual", DATA["dual"], 100))
     results = {}
     for name, params, signal in examples:
-        state, _ = integrate(params, signal, np.zeros(3), 4, 1e-11, 1e-14, 0.05)
+        state, *_ = integrate(params, signal, np.zeros(3), 4, 1e-11, 1e-14, 0.05)
         results[name] = {"s": signal, "final": state.tolist()}
     return results
 
@@ -98,8 +115,10 @@ if __name__ == "__main__":
     print("Finite 4-unit trajectories:", len(traces), flush=True)
     if args.write:
         save("short.json", traces)
-    reference = validate()
-    if args.write:
-        save("reference.json", reference)
-    if args.refine:
-        validate(721, 2, 1e-9, 1e-12, 0.005)
+    with ProcessPoolExecutor(4) as pool:
+        jobs = submit(pool)
+        refined = submit(pool, 721, 2, 1e-9, 1e-12, 0.005) if args.refine else {}
+        reference = validate(jobs)
+        if args.write:
+            save("reference.json", reference)
+        validate(refined)

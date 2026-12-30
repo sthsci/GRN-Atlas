@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
+import type { Design } from './math'
 import { axesFor, hasInput, limit, type Axis, type Range, type Study } from './study'
 
 type Change = (patch: Partial<Study>) => void
@@ -171,10 +172,11 @@ export function Controls({ s, change }: { s: Study; change: Change }) {
           <label>
             Sampling
             <select
-              value={s.lhs ? 'lhs' : 'uniform'}
-              onChange={(e) => change({ lhs: e.target.value === 'lhs' })}
+              value={s.design}
+              onChange={(e) => change({ design: e.target.value as Design })}
             >
               <option value="lhs">Latin hypercube</option>
+              <option value="sobol">Sobol</option>
               <option value="uniform">Random</option>
             </select>
           </label>

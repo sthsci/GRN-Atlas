@@ -9,6 +9,7 @@ import type { SweepPoint } from './explore/sweep'
 import { browserProfile, challenge, explain, referenceProfile, selectedExperiment } from './atlas/data'
 import type { Direction, Entry, Profile } from './atlas/data'
 import { ResponsePlot, TimeSeries } from './atlas/Curves'
+import { Silhouette, dwell, levels, oscillates } from './atlas/Silhouette'
 import './atlas/atlas.css'
 
 type Launch = { load: (e: Experiment) => void }
@@ -20,6 +21,7 @@ function Legend({ reverse = true }: { reverse?: boolean }) {
     <div className="at-legend">
       <span>Increasing S</span>
       {reverse && <span>Decreasing S</span>}
+      <span className="at-open">Still settling</span>
     </div>
   )
 }
@@ -121,6 +123,27 @@ function Prediction({ inspect }: { inspect: (id: string) => void }) {
   )
 }
 
+function Agreement({ entry }: { entry: Entry }) {
+  const [up, down] = entry.barcode.split(' ↔ ')
+  const differs = [
+    ['increases', oscillates(entry.id, 'up') === (up === '∅')],
+    ['decreases', oscillates(entry.id, 'down') === (down === '∅')],
+  ].filter(([, mismatch]) => mismatch)
+  return (
+    <p>
+      <strong>Independent sweep</strong>{' '}
+      {differs.length
+        ? 'The presence of oscillation differs from the published label as S ' +
+          differs.map(([when]) => when).join(' and ') +
+          '.'
+        : 'The presence or absence of oscillation matches the published label in both directions.'}{' '}
+      <small>
+        SciPy LSODA from zero expression, {levels} levels, {dwell} time units each.
+      </small>
+    </p>
+  )
+}
+
 function SelectedTrace({ e }: { e: Experiment }) {
   const [run, setRun] = useState<{ traces: Trace[]; features: Features[] }>()
   const [error, fail] = useState('')
@@ -217,9 +240,12 @@ function DrillDown({ entry, profile, load }: Launch & { entry: Entry; profile: P
           <SelectedTrace key={direction + index} e={e} />
         </section>
       </div>
-      <p className="at-mechanism">
-        <strong>{entry.barcode}</strong> {explain(entry, direction)}
-      </p>
+      <div className="at-notes">
+        <p>
+          <strong>Published label</strong> {explain(entry, direction)}
+        </p>
+        <Agreement entry={entry} />
+      </div>
       <small>
         {reference[entry.id]
           ? 'SciPy LSODA reference sweep. The selected trace uses browser RK45 with the preceding reference state.'
@@ -275,10 +301,9 @@ function Example({ entry, load }: Launch & { entry: Entry }) {
   return (
     <article>
       <div className="at-row">
-        <h2>{entry.barcode}</h2>
-        <small>
+        <h3>
           S from {fmt(entry.min, 4)} to {fmt(entry.max, 4)}
-        </small>
+        </h3>
       </div>
       {error ? (
         <p role="alert">{error}</p>
@@ -315,44 +340,46 @@ export default function Atlas({ load }: Launch) {
       </div>
       {gallery ? (
         <div className="at-gallery">
-          <aside>
-            <div className="at-diagram">
+          <p className="at-key">
+            Each shape is a computed response. X amplitude rises above the line as S increases and hangs below
+            it as S decreases, scaled to its own peak. Hatching marks levels that were still settling.
+          </p>
+          <select
+            className="at-select"
+            aria-label="Published barcode"
+            value={entry.id}
+            onChange={(ev) => select(zoo.find((item) => item.id === ev.target.value)!)}
+          >
+            {zoo.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.barcode}
+              </option>
+            ))}
+          </select>
+          <div className="at-codes">
+            {zoo.map((item) => (
+              <button
+                key={item.id}
+                title={item.id}
+                aria-pressed={entry.id === item.id}
+                onClick={() => select(item)}
+              >
+                <Silhouette entry={item} />
+                {item.barcode}
+              </button>
+            ))}
+          </div>
+          <div className="at-plate">
+            <aside>
+              <h2>{entry.barcode}</h2>
               <Graph net={circuit} />
-              <div>
-                <h3>One inducer</h3>
-                <p>S activates X. Two feedback loops share the same three genes.</p>
-              </div>
-            </div>
-            <h3>Published barcodes</h3>
-            <select
-              className="at-select"
-              aria-label="Published barcode"
-              value={entry.id}
-              onChange={(ev) => select(zoo.find((item) => item.id === ev.target.value)!)}
-            >
-              {zoo.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.barcode}
-                </option>
-              ))}
-            </select>
-            <div className="at-codes">
-              {zoo.map((item) => (
-                <button
-                  key={item.id}
-                  title={item.id}
-                  aria-pressed={entry.id === item.id}
-                  onClick={() => select(item)}
-                >
-                  {item.barcode}
-                </button>
-              ))}
-            </div>
-            <small>
-              Read the first pair left to right as S rises, then the second pair right to left as S falls.
-            </small>
-          </aside>
-          <Example key={entry.id} entry={entry} load={load} />
+              <p>S activates X. Two feedback loops share the same three genes.</p>
+              <small>
+                Read the first pair left to right as S rises, then the second pair right to left as S falls.
+              </small>
+            </aside>
+            <Example key={entry.id} entry={entry} load={load} />
+          </div>
         </div>
       ) : (
         <Prediction

@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { Axis, RecordPoint, Report, Study, Tree } from './study'
 import type { Branch } from './math'
 import { interpolate } from './math'
+import { Hatch } from '../ink'
 
 export const fmt = (x: number) => (Number.isFinite(x) ? Number(x.toPrecision(4)).toString() : '—')
 export const pct = (x: number) => +(100 * x).toFixed(1) + '%'
@@ -113,6 +114,7 @@ type Props = {
   select: (i: number, preview?: boolean) => void
 }
 export function MapChart({ s, report: { points }, index, gene, select, metric }: Props & { metric: string }) {
+  const hatch = useId().replace(/\W/g, '')
   const [x, y] = s.axes
   const scatter = s.mode === 'sample'
   const h = y ? H : 64
@@ -131,7 +133,7 @@ export function MapChart({ s, report: { points }, index, gene, select, metric }:
   const chosen = points[index]
   const active = chosen && (
     <g pointerEvents="none" transform={'translate(' + getX(index, chosen) + ' ' + getY(index, chosen) + ')'}>
-      {['var(--panel)', 'var(--ink)'].map((stroke, i) =>
+      {['var(--paper)', 'var(--ink)'].map((stroke, i) =>
         scatter ? (
           <circle key={i} r="9" fill="none" stroke={stroke} strokeWidth={4 - 2 * i} />
         ) : (
@@ -159,10 +161,14 @@ export function MapChart({ s, report: { points }, index, gene, select, metric }:
         xTicks={ticks(x, n, !scatter)}
         yTicks={y ? ticks(y, n, !scatter) : []}
       >
+        <defs>
+          <Hatch id={hatch} gap={5} />
+        </defs>
         {points.map((p, i) => {
           const v = data[i]
           const key = metric === 'direction' ? (p.direction?.status ?? 'uncertain') : p.label
-          const fill = scalar ? (Number.isFinite(v) ? 'var(--blue)' : 'var(--muted)') : color(key)
+          const open = scalar ? !Number.isFinite(v) : key === 'unresolved' || key === 'uncertain'
+          const fill = open ? `url(#${hatch})` : scalar ? 'var(--blue)' : color(key)
           const opacity =
             scalar && Number.isFinite(v) ? 0.15 + 0.85 * (hi === lo ? 1 : (v - lo) / (hi - lo)) : 1
           return (
@@ -177,7 +183,7 @@ export function MapChart({ s, report: { points }, index, gene, select, metric }:
                 {p.values.map(fmt).join(', ')} · {scalar ? fmt(v) : key}
               </title>
               {scatter ? (
-                <circle r="5.8" fillOpacity={opacity} stroke="var(--paper)" />
+                <circle r="5.8" fillOpacity={opacity} stroke={open ? 'var(--muted)' : 'var(--paper)'} />
               ) : (
                 <rect
                   x={-dx / 2}
@@ -185,8 +191,8 @@ export function MapChart({ s, report: { points }, index, gene, select, metric }:
                   width={dx}
                   height={dy}
                   fillOpacity={opacity}
-                  stroke="var(--panel)"
-                  strokeWidth=".9"
+                  stroke="var(--paper)"
+                  strokeWidth="1.2"
                 />
               )}
             </g>
