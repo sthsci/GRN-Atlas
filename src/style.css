@@ -1414,3 +1414,20 @@ dialog header {
     cursor: default;
   }
 }
+.navDiagram {
+  margin-left: -0.08em;
+}
+@media (max-width: 940px) {
+  .navDiagram {
+    display: none;
+  }
+  .navInner nav {
+    gap: clamp(3px, 1vw, 9px);
+  }
+}
+@media (max-width: 440px) {
+  .navInner nav button {
+    padding-inline: 0 !important;
+    font-size: clamp(10px, 3.05vw, 13px);
+  }
+}

@@ -50,10 +50,11 @@ import { Theory } from './Theory'
 import '@fontsource-variable/schibsted-grotesk'
 import 'katex/dist/katex.min.css'
 import './style.css'
+const Diagram = lazy(() => import('./diagram/Diagram'))
 const Explore = lazy(() => import('./Explore'))
 const Atlas = lazy(() => import('./Atlas'))
 const Compare = lazy(() => import('./Compare'))
-const tabs = ['Simulator', 'Explore', 'Atlas', 'Compare', 'Theory'] as const
+const tabs = ['Simulator', 'Phase diagram', 'Explore', 'Atlas', 'Compare', 'Theory'] as const
 type Page = (typeof tabs)[number]
 type Dialog =
   | 'Example circuits'
@@ -91,6 +92,7 @@ function App() {
   const [records, list] = useState<Saved[]>([]),
     [past, store] = useState<Experiment[]>([]),
     [future, redo] = useState<Experiment[]>([])
+  const [diagram, mapCircuit] = useState<Experiment>()
   const [exploring, remember] = useState<Experiment>()
   const history = useRef(0)
   const runs = results?.model === e ? results.data : undefined
@@ -114,6 +116,9 @@ function App() {
     hover(undefined)
     open(null)
     if (p === 'Explore') remember(e)
+    if (p === 'Phase diagram' && page !== p) mapCircuit(e)
+    if (p !== 'Phase diagram' && location.hash === '#phase')
+      window.history.replaceState(null, '', location.pathname + location.search)
     window.scrollTo(0, 0)
   }
   function replace(next: Experiment, starts = 1) {
@@ -155,6 +160,7 @@ function App() {
   }
   useEffect(() => {
     const openHash = () => {
+      if (location.hash === '#phase') navigate('Phase diagram')
       if (location.hash.startsWith('#model='))
         fromShare(location.hash)
           .then((next) => replace(next.e, next.count))
@@ -278,8 +284,19 @@ function App() {
           </button>
           <nav aria-label="Workspace">
             {tabs.map((t) => (
-              <button key={t} aria-current={page === t ? 'page' : undefined} onClick={() => navigate(t)}>
-                {t}
+              <button
+                key={t}
+                aria-label={t}
+                aria-current={page === t ? 'page' : undefined}
+                onClick={() => navigate(t)}
+              >
+                {t === 'Phase diagram' ? (
+                  <>
+                    Phase<span className="navDiagram"> diagram</span>
+                  </>
+                ) : (
+                  t
+                )}
               </button>
             ))}
           </nav>
@@ -576,6 +593,24 @@ function App() {
           </div>
         </section>
         <Suspense fallback={<p>Loading…</p>}>
+          {diagram && (
+            <div hidden={page !== 'Phase diagram'}>
+              {diagram.net.genes.length ? (
+                <Diagram
+                  key={JSON.stringify(diagram)}
+                  experiment={diagram}
+                  load={replace}
+                  choose={() => open('Example circuits')}
+                />
+              ) : (
+                <div className="empty">
+                  <h2>Start with a circuit</h2>
+                  <p>Choose a circuit or add a gene in the simulator to map two parameters.</p>
+                  <button onClick={() => open('Example circuits')}>Browse examples</button>
+                </div>
+              )}
+            </div>
+          )}
           {exploring && (
             <div hidden={page !== 'Explore'}>
               <Explore experiment={exploring} load={replace} />
@@ -603,7 +638,16 @@ function App() {
       </main>
       {dialog && (
         <Modal title={dialog} wide={dialog === 'Example circuits'} close={() => open(null)}>
-          {dialog === 'Example circuits' && <Gallery load={replace} />}
+          {dialog === 'Example circuits' && (
+            <Gallery
+              load={(next) => {
+                if (page === 'Phase diagram' && next.net.genes.length) {
+                  open(null)
+                  mapCircuit(next)
+                } else replace(next)
+              }}
+            />
+          )}
           {dialog === 'Solver settings' && <Solver e={e} edit={edit} count={count} setCount={setCount} />}
           {dialog === 'Input signal' && <Signal e={e} edit={edit} />}
           {dialog === 'Save experiment' && (

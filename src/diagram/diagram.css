@@ -1,0 +1,425 @@
+.pd {
+  --space: clamp(16px, 1.75vw, 30px);
+  padding-bottom: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.pd-top,
+.pd-section,
+.pd-status,
+.pd-settings-row,
+.pd-stats dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pd-top {
+  padding: 24px 0;
+  flex-wrap: wrap;
+}
+.pd-top > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.pd-top .tools {
+  gap: 10px;
+}
+.pd-top .circuitName {
+  max-width: 100%;
+}
+.pd-top p {
+  margin-top: 9px;
+  color: var(--muted);
+}
+.pd-layout {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  border-block: 1px solid var(--line);
+}
+.pd-layout > section {
+  min-width: 0;
+  padding: var(--space) 0;
+}
+.pd-layout > .pd-field {
+  padding-right: var(--space);
+  border-right: 1px solid var(--line);
+}
+.pd-layout > .pd-live {
+  padding-left: var(--space);
+}
+.pd-section {
+  min-height: 33px;
+  flex-wrap: wrap;
+}
+.pd-section h2 {
+  font-size: clamp(19px, 1.8vw, 27px);
+}
+.pd-axes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.pd-axis {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pd-axis > span {
+  font-size: 19px;
+  color: var(--blue);
+}
+.pd-axis select {
+  flex: 1;
+  padding-inline: 5px;
+}
+.pd-axis input {
+  width: 99px;
+  flex-shrink: 0;
+  padding-inline: 5px;
+  font-size: 13px;
+  color: var(--blue);
+}
+.pd-status,
+.pd-caption,
+.pd-settings label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pd-progress {
+  height: 2px;
+  background: var(--line);
+  margin-top: 6px;
+}
+.pd-progress span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.pd-frame {
+  margin: 29px 24px 64px 80px;
+}
+.pd-plane {
+  position: relative;
+}
+.pd-plane svg {
+  width: 100%;
+  aspect-ratio: 540/350;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  overflow: visible;
+  outline: 1px solid var(--line);
+}
+.pd-plane svg:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+.pd-plane svg:active {
+  cursor: grabbing;
+}
+.pd-tick,
+.pd-caption {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.pd-tick {
+  font-size: 12px;
+  color: var(--ink);
+}
+.pd-x {
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+}
+.pd-y {
+  right: calc(100% + 11px);
+  transform: translateY(50%);
+}
+.pd-caption {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 550;
+  text-align: center;
+}
+.pd-x-label {
+  left: 0;
+  top: calc(100% + 32px);
+  width: 100%;
+}
+.pd-y-label {
+  bottom: 50%;
+  right: calc(100% + 62px);
+  writing-mode: vertical-rl;
+  transform: translateY(50%) rotate(180deg);
+}
+.pd-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 32px;
+}
+.pd-key button {
+  gap: 7px;
+  font-size: 12px;
+  padding: 6px 1px;
+  border: 0;
+}
+.pd-key i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  outline: 1px solid var(--line);
+}
+.pd-hatch {
+  background: repeating-linear-gradient(125deg, transparent 0 3px, var(--muted) 3px 4px);
+}
+.pd-settings {
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+}
+.pd-settings summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 550;
+  padding-top: 15px;
+  font-size: 13px;
+}
+.pd-settings summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--blue);
+}
+.pd-settings[open] summary::after {
+  content: '−';
+}
+.pd-settings summary svg {
+  width: 16px;
+}
+.pd-settings label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.pd-range {
+  display: grid;
+  grid-template-columns: minmax(100px, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 10px 0;
+}
+.pd-range strong {
+  padding-bottom: 7px;
+  font-size: 13px;
+}
+.pd-settings-row {
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.pd-settings [role='alert'] {
+  color: var(--red);
+  margin-top: 9px;
+}
+.pd-label {
+  color: var(--blue);
+  text-transform: capitalize;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pd-label:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f9b633;
+  outline: 1px solid var(--ink);
+}
+.pd-live .timePlot {
+  margin-top: 6px;
+}
+.pd-bottom {
+  display: flex;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 19px;
+}
+.pd-stats {
+  flex: 1;
+  min-width: 0;
+}
+.pd-stats .row {
+  margin-bottom: 13px;
+}
+.pd-stats select {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.pd-stats dl div {
+  font-size: 13px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pd-stats dt {
+  color: var(--muted);
+}
+.pd-stats dd {
+  font-weight: 600;
+}
+.pd-stats .hint {
+  margin-top: 15px;
+}
+.pd-bottom .phase + .pd-stats {
+  border-left: 1px solid var(--line);
+  flex: 0 0 32%;
+  padding-left: 18px;
+}
+.pd-updating {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.pd-wait {
+  padding: 40px 0;
+}
+.pd-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 13px;
+}
+@media (max-width: 1160px) {
+  .pd-axes {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin: 10px 0;
+  }
+  .pd-bottom {
+    gap: 12px;
+  }
+  .pd-bottom .phase + .pd-stats {
+    padding-left: 10px;
+  }
+  .pd-stats dl div {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .pd-stats .row {
+    flex-wrap: wrap;
+  }
+  .pd-range {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .pd-range strong {
+    grid-column: 1/-1;
+    padding: 0;
+  }
+}
+@media (min-width: 851px) and (max-width: 1000px) {
+  .pd-bottom {
+    display: block;
+  }
+  .pd-bottom .phase + .pd-stats {
+    margin-top: 20px;
+    padding: 0;
+    border: 0;
+  }
+}
+@media (max-width: 850px) {
+  .pd-layout {
+    display: block;
+  }
+  .pd-layout > .pd-field {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding-right: 0;
+  }
+  .pd-layout > .pd-live {
+    padding-left: 0;
+  }
+  .pd-top {
+    padding: 16px 0;
+  }
+  .pd-top p {
+    font-size: 12px;
+  }
+  .pd-status,
+  .pd-tick {
+    font-size: 11px;
+  }
+  .pd-caption {
+    font-size: 12px;
+  }
+  .pd-frame {
+    margin: 21px 23px 58px 68px;
+  }
+  .pd-y-label {
+    right: calc(100% + 54px);
+  }
+  .pd-key {
+    gap: 3px 10px;
+  }
+  .pd-settings {
+    margin-top: 9px;
+  }
+  .pd-settings summary {
+    padding-top: 8px;
+  }
+  .pd-section {
+    min-height: 25px;
+  }
+}
+@media (max-width: 540px) {
+  .pd-bottom {
+    display: block;
+  }
+  .pd-bottom .phase + .pd-stats {
+    margin-top: 20px;
+    padding: 0;
+    border: 0;
+  }
+  .pd-top .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pd-top .circuitName h1 {
+    font-size: 27px;
+  }
+  .pd-frame {
+    margin-left: 64px;
+  }
+  .pd-key button {
+    font-size: 11px;
+  }
+  .pd-status,
+  .pd-tick {
+    font-size: 10px;
+  }
+  .pd-tick:first-of-type {
+    transform: translateX(-30%);
+  }
+  .pd-y-label {
+    right: calc(100% + 48px);
+  }
+  .pd-range select,
+  .pd-settings-row select {
+    padding-inline: 4px;
+  }
+  .pd-stats dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 15px;
+  }
+  .pd-axes .pd-axis input {
+    font-size: 12px;
+  }
+  .pd-label {
+    font-size: 12px;
+  }
+}

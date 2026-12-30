@@ -2,6 +2,8 @@
 
 GRN Atlas is a browser application for exploring the dynamics of gene regulatory networks. Draw a circuit, inspect its equations and follow gene expression as you change the parameters or the input signal. Simulations run in the browser without a backend.
 
+[Open the phase diagram](https://sthsci.github.io/GRN-Atlas/#phase) and drag the pin to change two parameters together. Watch the oscillations grow or die away in the time series. Select a colour in the legend to jump to an example.
+
 **Can a circuit oscillate as a signal rises, yet settle at the same signal level on the way down?** Open **Atlas** to try this prediction on two AC–DC circuits with identical wiring and different binding parameters.
 
 ## Run locally
@@ -29,6 +31,7 @@ To build a circuit, choose **Blank network**, add genes, then use **Interaction*
 | Workspace | What to try | Details |
 | --- | --- | --- |
 | Simulator | Edit a Hill network or run a fixed AC–DC promoter occupancy model. Inspect the time series and phase portrait. | [Equations and solver](docs/numerics.md) |
+| Phase diagram | Move a pin across a parameter map and simulate the selected values. | [Using the pin](docs/explore.md#phase-diagram) |
 | Explore | Sample parameters, reverse the signal or group circuits by the shapes of their responses. | [Sampling and similarity](docs/explore.md) |
 | Atlas | Browse the 29 published AC–DC examples by the shape of their computed response, then replay any signal level. | [Model, data and reversal benchmarks](docs/acdc.md) |
 | Compare | Pin a circuit, change one interaction and measure how the trajectories differ under matched perturbations. | [Comparison methods](docs/compare.md) |

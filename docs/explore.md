@@ -2,6 +2,14 @@
 
 Open a circuit in **Simulator**, then choose **Explore**. A default study starts when the page becomes visible. Switching methods starts a new study on the current circuit. Editing the ranges or run settings clears the previous results. Save any results you want to keep first.
 
+## Phase diagram
+
+Choose **Phase diagram** to map the current circuit. The default repressilator varies the Hill exponent for repression of Y by X and the production rate of Y. Click or drag anywhere on the map to simulate that combination. Use the arrow keys for small steps or hold Shift for larger steps. You can also enter both values directly.
+
+Each tile shows a simulation at its centre. The pin runs a separate simulation at the exact selection, so the two can differ near a boundary. The time series shows how expression changes over time. The phase portrait traces one gene against another. Click in the portrait to change their initial levels. Choose **Open in simulator** to inspect or export the selected run.
+
+Under **Ranges and sampling**, set linear or logarithmic scales, change the grid resolution or try **Three starts** to look for coexisting outcomes. When an axis specifies an initial level, the diagram uses one start per point. Any input signal stays constant throughout each run. Hatching marks uncertain outcomes or failed integrations. Treat the coloured boundaries as estimates from finite simulations. Check a transition by narrowing the ranges and increasing the simulation duration.
+
 ## A first experiment
 
 1. Load the **Toggle switch** preset and open **Basins**.
