@@ -2264,7 +2264,14 @@ tbody td {
     z-index: 1;
   }
   .circuit-illustration {
-    display: none;
+    display: block;
+    position: absolute;
+    width: 128px;
+    right: 0;
+    top: 20px;
+  }
+  .reference-intro h1 {
+    max-width: min(300px, calc(100% - 148px));
   }
   .topic-links {
     column-gap: 20px;
@@ -2289,8 +2296,12 @@ tbody td {
   }
   .reference-intro h1 {
     font-size: 34px;
-    max-width: 300px;
+    max-width: min(260px, calc(100% - 120px));
     line-height: 1.15;
+  }
+  .circuit-illustration {
+    width: 110px;
+    top: 25px;
   }
   h1 {
     font-size: 32px;
