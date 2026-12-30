@@ -68,6 +68,30 @@ With the `plot` extra installed:
 result.plot.phase("X", "Y")
 ```
 
+### Animate trajectories
+
+Replay time traces and 2D/3D phase trajectories together, then export a GIF:
+
+```python
+import grnatlas as ga
+
+result = ga.preset("repressilator").run()
+movie = result.animate.dashboard(
+    "X", "Y", "Z",
+    time_range=(20, 60),
+    trail=2, duration=8, fps=25,
+    font="STIXGeneral", font_size=11, math_fontset="cm",
+)
+movie.save("repressilator.gif")
+movie.close()
+```
+
+The default typography uses STIXGeneral text and Computer Modern math, matching SciencePlots' no-LaTeX font choices. Set `font="Times New Roman"` or another installed family, or provide a fallback list such as `font=["Times New Roman", "STIXGeneral"]`. `font_size` scales titles, labels, ticks, legends and the time readout together. Font choices are preserved in exports.
+
+Use `result.animate.timeseries()`, `.phase("X", "Y")`, or `.phase3d("X", "Y", "Z")` for individual views. Choose `style="dark"` for a dark background, or `style=None` inside an existing SciencePlots context to inherit its style. Save `.html` for an offline player with a time slider, or `.mp4` with FFmpeg installed. These helpers replay completed simulations.
+
+See the [animation guide](docs/python/animations.md) and [runnable example](python/examples/08_animations.py) for notebook playback, font options and publication stills. Install from the `feature/dynamics-animation` source branch to use this prototype; it is not in the published 0.1.0 wheel.
+
 ### Draw a circuit in Jupyter
 
 Start JupyterLab with `python -m jupyterlab`, then run:
@@ -88,6 +112,7 @@ Add genes and interactions, choose a mechanism, tune parameters, and select **Ru
 | [API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference) | Searchable public classes, functions, signatures, and examples |
 | [Python guide](docs/python/README.md) | Installation, notebooks, headless use, and experiment structure |
 | [Tutorial notebooks](python/examples) | Eight notebooks, including seven paired Python scripts |
+| [Animation guide](docs/python/animations.md) | Time and phase replays, scientific fonts, GIF/HTML/MP4 export and stills |
 | [Scientific methods](docs/python/methods.md) | Model assumptions, stochastic units, analysis, and reproducible failures |
 | [Compatibility](docs/python/compatibility.md) | Supported runtimes, JSON interchange, and SBML boundaries |
 | [Validation record](docs/python/implementation-status.md) | Numerical checks, independent references, and current limitations |

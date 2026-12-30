@@ -58,6 +58,8 @@ Results expose `time[T]`, `values[T,D]`, `inputs[T,U]`, `ids`, `units`, `metadat
 
 ## Tutorials
 
+The animation prototype adds time-trace, 2D/3D phase, and synchronized replays with GIF/HTML/MP4 export. See the [animation guide](animations.md) and [runnable example](../../python/examples/08_animations.py). Install from the feature branch to use these helpers; they are not in the published 0.1.0 wheel.
+
 Each substantial notebook has an adjacent runnable `.py` file. Stored notebook outputs and execution counts are empty.
 
 | Tutorial | Contents |

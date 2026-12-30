@@ -36,7 +36,7 @@ GROUPS = [
         "id": "visualization",
         "title": "Plotting & Jupyter",
         "module": "grnatlas.plotting · notebook",
-        "description": "Inspect a network, plot its trajectories, or edit experiments in a live notebook.",
+        "description": "Inspect a network, plot or animate its trajectories, or edit experiments in a live notebook.",
     },
     {
         "id": "io",
@@ -644,9 +644,9 @@ CLASSES = {
             )
         ],
         "notes": [
-            "phase3d() creates a static Matplotlib projection. Use the Jupyter editor for the interactive 3D viewer."
+            "phase3d() creates a static Matplotlib projection. Use result.animate for animated replay/export, or the Jupyter editor for the interactive 3D viewer."
         ],
-        "seeAlso": ["grnatlas.Result.plot", "grnatlas.editor"],
+        "seeAlso": ["grnatlas.Result.plot", "grnatlas.Result.animate", "grnatlas.editor"],
     },
     "grnatlas.notebook.Editor": {
         "source": ("notebook", "Editor"),
@@ -1635,3 +1635,174 @@ METHODS["grnatlas.Model.equilibria"]["parameters"] = {
         "Constant input level, or a mapping from external-input IDs to levels.",
     )
 }
+
+# Animation prototype. Factory options are shared by all four views.
+CLASSES.update(
+    {
+        "grnatlas.plotting.animation.ResultAnimation": {
+            "source": ("plotting.animation", "ResultAnimation"),
+            "group": "visualization",
+            "summary": "Animated time traces and 2D/3D phase trajectories.",
+            "description": "Access through result.animate. Replay a completed simulation with a uniform model-time clock, moving markers, optional recent trails, and fixed axes. A dashboard synchronizes time traces and a phase view. Prototype on feature/dynamics-animation; not in the published 0.1.0 wheel.",
+            "extra": "plot",
+            "returns": "ResultAnimation — animation factories bound to a single result.",
+            "examples": [
+                example(
+                    "Export a short oscillator replay",
+                    'import grnatlas as ga\n\nresult = ga.preset("repressilator").run()\nmovie = result.animate.dashboard("X", "Y", "Z", duration=1, fps=4, trail=2, font="STIXGeneral", font_size=11)\nmovie.save("oscillator.gif")\nmovie.close()',
+                )
+            ],
+            "notes": [
+                "Playback does not stream the solver. Continuous states interpolate stored samples; paths retain original samples between frames. SSA requires run(retain_events=True) and uses right-continuous jumps.",
+                "The paper and dark styles default to STIXGeneral serif text and Computer Modern math, as in SciencePlots' no-latex typography. They do not change global Matplotlib settings. Choose an installed family such as 'Times New Roman', with font_size in points. An ordered fallback list selects the first installed font. Use style=None to inherit an external style such as SciencePlots.",
+                "Common font families automatically match math lettering. Set math_fontset explicitly to override it. Fonts persist when exporting after leaving a style context; omit all font options to preserve the caller's typography with style=None.",
+            ],
+            "seeAlso": [
+                "grnatlas.Result.animate",
+                "grnatlas.plotting.animation.TrajectoryAnimation",
+            ],
+        },
+        "grnatlas.plotting.animation.TrajectoryAnimation": {
+            "source": ("plotting.animation", "TrajectoryAnimation"),
+            "group": "visualization",
+            "summary": "A scientific replay with display, export, and still-frame helpers.",
+            "description": "Created by result.animate methods. Keep this object alive during GUI playback. Use save() for GIF/HTML/MP4, to_jshtml() for a notebook player, snapshot() for a publication still, and close() when finished.",
+            "extra": "plot",
+            "parameters": {
+                "figure": ("matplotlib.figure.Figure", "Figure created by the animation factory."),
+                "axes": ("sequence of Axes", "One axis, or synchronized time and phase axes."),
+                "frame_times": ("ndarray", "Uniformly spaced model-time values for playback."),
+                "update": (
+                    "callable",
+                    "Factory-provided function that draws the requested model time.",
+                ),
+                "fps": ("int", "Playback frames per second."),
+                "repeat": ("bool", "Whether GUI, HTML and GIF playback should loop."),
+            },
+            "attributes": [
+                (
+                    "figure",
+                    "matplotlib.figure.Figure",
+                    "Customize labels or save publication stills.",
+                ),
+                ("axes", "tuple of Axes", "Time axis first, phase axis second in a dashboard."),
+                (
+                    "animation",
+                    "matplotlib.animation.FuncAnimation",
+                    "Underlying Matplotlib animation.",
+                ),
+                ("frame_times", "ndarray", "Read-only playback times in model units."),
+                ("fps", "int", "Playback frame rate."),
+                ("repeat", "bool", "Loop setting for GUI, HTML and GIF playback."),
+            ],
+            "seeAlso": ["grnatlas.plotting.animation.ResultAnimation"],
+        },
+    }
+)
+member(
+    "grnatlas.Result",
+    "animate",
+    "Access time-trace, 2D/3D phase, and synchronized animation factories.",
+    "ResultAnimation — lazy animation facade; rendering requires the plot extra.",
+    extra="plot",
+    seeAlso=["grnatlas.plotting.animation.ResultAnimation"],
+)
+_ANIMATION_OPTIONS = (
+    "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), "
+    "time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), "
+    "context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), "
+    "font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, "
+    "font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), "
+    "figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. "
+    "Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. "
+    "Time traces require matching state units; phase axes carry their own units."
+)
+for name, summary in [
+    ("timeseries", "Animate selected states against model time."),
+    ("phase", "Animate a two-state phase trajectory."),
+    ("phase3d", "Animate a three-state phase trajectory with a fixed camera."),
+    ("dashboard", "Synchronize time traces with a 2D or 3D phase view."),
+]:
+    member(
+        "grnatlas.plotting.animation.ResultAnimation",
+        name,
+        summary,
+        "TrajectoryAnimation — figure, frame clock, player, and export helpers.",
+        extra="plot",
+        parameters={
+            "states": (
+                "str, sequence of str, or None",
+                "State IDs or unique display names; None selects every state.",
+            ),
+            "kwargs": ("keyword arguments", _ANIMATION_OPTIONS),
+            **{
+                axis: (
+                    "str or None" if axis == "z" and name == "dashboard" else "str",
+                    "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+                )
+                for axis in ("x", "y", "z")
+            },
+        },
+        notes=[_ANIMATION_OPTIONS],
+        seeAlso=[
+            "grnatlas.plotting.animation.ResultAnimation",
+            "grnatlas.plotting.animation.TrajectoryAnimation",
+        ],
+    )
+member(
+    "grnatlas.plotting.animation.TrajectoryAnimation",
+    "save",
+    "Export a GIF, embedded HTML player, or MP4.",
+    "pathlib.Path — the written file.",
+    extra="plot",
+    parameters={
+        "path": (
+            "str or Path",
+            "Destination ending in .gif, .html, or .mp4; parent directory must exist.",
+        ),
+        "dpi": (
+            "float or None",
+            "Positive raster resolution for GIF/MP4; None uses the figure's DPI. Set HTML DPI at construction.",
+        ),
+    },
+    notes=[
+        "GIF uses Pillow and cumulative centisecond rounding. HTML embeds every frame and offline playback controls. MP4 requires FFmpeg with H.264; no external encoder is required for GIF/HTML.",
+        "GIF and HTML retain rendered frames in memory. Use shorter duration, lower fps/DPI, or streaming MP4 for large movies. HTML never silently truncates at the default Matplotlib embedding limit.",
+    ],
+)
+member(
+    "grnatlas.plotting.animation.TrajectoryAnimation",
+    "to_jshtml",
+    "Create an embedded notebook player with a time slider.",
+    "str — HTML suitable for IPython.display.HTML.",
+    extra="plot",
+    notes=[
+        "Display with display(HTML(movie.to_jshtml())), then movie.close() to release the separate Matplotlib figure. Matplotlib caches HTML; create a fresh movie after style changes."
+    ],
+)
+member(
+    "grnatlas.plotting.animation.TrajectoryAnimation",
+    "snapshot",
+    "Pause on a selected model time and return the figure for still export.",
+    "matplotlib.figure.Figure — save as PDF, SVG, or PNG with savefig().",
+    extra="plot",
+    parameters={
+        "time": (
+            "float or None",
+            "Model time inside the animated interval; None selects its endpoint.",
+        )
+    },
+)
+member(
+    "grnatlas.plotting.animation.TrajectoryAnimation",
+    "show",
+    "Play from the beginning in a Matplotlib GUI window.",
+    extra="plot",
+    notes=["Requires an interactive GUI backend. In Jupyter, use the HTML player instead."],
+)
+member(
+    "grnatlas.plotting.animation.TrajectoryAnimation",
+    "close",
+    "Stop playback and release the Matplotlib figure.",
+    extra="plot",
+)

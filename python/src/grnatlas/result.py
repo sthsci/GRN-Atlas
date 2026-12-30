@@ -62,6 +62,13 @@ class Result:
 
         return ResultPlot(self)
 
+    @property
+    def animate(self):
+        """Replay this result as time traces or 2D/3D phase trajectories."""
+        from .plotting.animation import ResultAnimation
+
+        return ResultAnimation(self)
+
     def to_csv(self, path):
         with Path(path).open("w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)

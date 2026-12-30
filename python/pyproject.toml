@@ -33,8 +33,8 @@ Documentation = "https://sthsci.github.io/GRN-Atlas/api/"
 "API reference" = "https://sthsci.github.io/GRN-Atlas/api/?page=reference"
 
 [project.optional-dependencies]
-plot = ["matplotlib>=3.8"]
-notebook = ["anywidget>=0.9", "traitlets>=5.14", "nbformat>=5.10", "matplotlib>=3.8"]
+plot = ["matplotlib>=3.8", "pillow>=9"]
+notebook = ["anywidget>=0.9", "traitlets>=5.14", "nbformat>=5.10", "matplotlib>=3.8", "pillow>=9"]
 sbml = ["python-libsbml>=5.20"]
 dev = ["pytest>=8", "build>=1.2", "ruff>=0.9", "twine>=5", "nbclient>=0.10", "jsonschema>=4"]
 

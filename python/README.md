@@ -47,6 +47,30 @@ With the `plot` extra installed:
 result.plot.phase("X", "Y")
 ```
 
+## Animate trajectories
+
+On the animation prototype branch, replay time traces beside a 2D or 3D phase trajectory and export a GIF:
+
+```python
+import grnatlas as ga
+
+result = ga.preset("repressilator").run()
+movie = result.animate.dashboard(
+    "X", "Y", "Z",
+    time_range=(20, 60),
+    trail=2, duration=8, fps=25,
+    font="STIXGeneral", font_size=11, math_fontset="cm",
+)
+movie.save("repressilator.gif")
+movie.close()
+```
+
+The default typography uses STIXGeneral text and Computer Modern math, matching SciencePlots' no-LaTeX font choices. Choose any installed family with `font="Times New Roman"`, or use an ordered fallback list such as `font=["Times New Roman", "STIXGeneral"]`. `font_size` scales every label and the time readout together; `math_fontset` controls mathematical expressions. Exports retain the selected typography.
+
+`result.animate.timeseries()`, `.phase("X", "Y")`, and `.phase3d("X", "Y", "Z")` create individual views. Use `style="dark"` for a dark background or `style=None` inside a SciencePlots context to inherit its style. Export `.gif`, `.html` for an offline player, or `.mp4` with FFmpeg installed; `movie.snapshot(time).savefig("frame.pdf")` produces a vector still.
+
+These helpers replay completed simulations. See `docs/python/animations.md` and `python/examples/08_animations.py` in the source repository for sampling details and customization. Install from the `feature/dynamics-animation` source branch to use this prototype; it is not in the published 0.1.0 wheel.
+
 ## Interactive Jupyter editor
 
 Install the `notebook` extra, start JupyterLab, and run:
