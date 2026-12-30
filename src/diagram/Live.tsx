@@ -153,11 +153,11 @@ export function Live({ model, starts, onInitial, mode }: Props) {
               )}
               <dl>
                 <div>
-                  <dt>Period</dt>
+                  <dt>Run period</dt>
                   <dd>{info.period === null ? '—' : fmt(info.period, 4)}</dd>
                 </div>
                 <div>
-                  <dt>Amplitude</dt>
+                  <dt>Peak to peak</dt>
                   <dd>{fmt(info.amplitude[gene], 4)}</dd>
                 </div>
                 <div>

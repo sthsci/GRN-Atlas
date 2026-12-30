@@ -54,6 +54,18 @@ async function exportExperiment(page: Page) {
 
 test('loads the subpath build and updates plots, parameters and playback', async ({ page }, info) => {
   await expect(phase(page)).toBeVisible()
+  const logo = page.locator('.brand img')
+  await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.getByRole('link', { name: 'Reference', exact: true })).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1038/35002125'
+  )
+  await expect(series(page)).toContainText('Time (model units)')
+  await expect(page.locator('.stats')).toContainText('Peak to peak')
+  await expect(page.locator('.stats')).toContainText('22.5–45')
+  await expect(button(page, 'X represses Y')).toBeVisible()
+  await page.locator('[aria-label="Drag connection from X"]').click()
+  await expect(page.locator('.modelMeta')).toContainText('3 interactions')
   await expect(page.locator('.equation')).toHaveCount(3)
   await expect(page.locator('.katex-error')).toHaveCount(0)
   await capture(page, info, 'desktop-simulator')
@@ -288,6 +300,8 @@ test.describe('mobile layout', () => {
   }, info) => {
     await expect(phase(page)).toBeVisible()
     await expect(series(page)).toBeInViewport({ ratio: 0.8 })
+    await expect(page.locator('.connections')).toBeVisible()
+    await expect(series(page).getByText('10', { exact: true })).toBeVisible()
     await expect(button(page, 'Experiments')).toBeVisible()
     await capture(page, info, 'mobile-simulator')
     await example(page, 'Toggle switch')

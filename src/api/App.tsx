@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react'
+import thinker from '../../docs/assets/grn-atlas.svg?inline'
 import {
   ArrowDown,
   ArrowLeft,
@@ -1392,7 +1393,7 @@ export function App() {
             <Menu size={21} />
           </button>
           <a className="docs-brand" href="?page=reference">
-            <img src="../mark.svg" alt="" width="31" height="31" />
+            <img src={thinker} alt="" width="40" height="40" />
             <span>GRN Atlas</span>
             <span className="brand-divider" />
             <span className="brand-docs">Documentation</span>

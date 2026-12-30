@@ -1,4 +1,5 @@
 import { area, curveCatmullRomClosed, lineRadial } from 'd3'
+import { memo } from 'react'
 
 export const tone = (percent: number, ink = 'var(--blue)') =>
   `color-mix(in srgb, ${ink} ${percent}%, var(--paper))`
@@ -44,7 +45,7 @@ export function strata(values: number[][], samples = 600) {
   )
 }
 
-export function Strata({ values }: { values: number[][] }) {
+export const Strata = memo(function Strata({ values }: { values: number[][] }) {
   const layers = strata(values)
   return (
     <svg className="strata" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
@@ -53,4 +54,4 @@ export function Strata({ values }: { values: number[][] }) {
       ))}
     </svg>
   )
-}
+})

@@ -1,5 +1,5 @@
 import { lazy, Suspense, memo, useId, useMemo, useRef, useState, useEffect } from 'react'
-import { scaleLinear, line, contours } from 'd3'
+import { bisectCenter, scaleLinear, line, contours, curveStepAfter } from 'd3'
 import type { Experiment, Trace, Equilibrium, Features } from './types'
 import { clamp, colour, fmt } from './presets'
 import { rhs } from './engine'
@@ -10,18 +10,41 @@ export type Runs = { traces: Trace[]; roots: Equilibrium[]; features: Features[]
 const path = line<number[]>()
   .x((p) => p[0])
   .y((p) => p[1])
+const stepPath = line<number[]>().curve(curveStepAfter)
 const high = (series: number[]) => Math.max(1e-10, series.reduce((max, v) => Math.max(v, max), 0) * 1.06)
-function useWidth() {
+const scale = (lo: number, hi: number, l: number, r: number) => scaleLinear().domain([lo, hi]).range([l, r])
+type Axis = ReturnType<typeof scale>
+
+function ticks(axis: Axis, count: number) {
+  const magnitude = Math.max(...axis.domain().map(Math.abs))
+  const format = axis.tickFormat(count, magnitude < 0.001 || magnitude >= 1e5 ? '~g' : '~f')
+  return axis.ticks(count).map((v) => ({ pos: axis(v), label: format(v).replace('e+', 'e') }))
+}
+
+function leftMargin(y: Axis, count: number) {
+  const digits = Math.max(2, ...ticks(y, count).map(({ label }) => label.length))
+  return 34 + digits * 7
+}
+
+function usePlotSize() {
   const ref = useRef<HTMLDivElement>(null)
   const [width, set] = useState(560)
+  const [compact, setCompact] = useState(false)
   useEffect(() => {
+    const screen = window.matchMedia('(min-width: 1011px) and (max-height: 925px)')
+    const resize = () => setCompact(screen.matches)
+    resize()
+    screen.addEventListener('change', resize)
     const r = new ResizeObserver(([entry]) => {
       if (entry.contentRect.width) set(Math.max(245, Math.round(entry.contentRect.width)))
     })
     r.observe(ref.current!)
-    return () => r.disconnect()
+    return () => {
+      screen.removeEventListener('change', resize)
+      r.disconnect()
+    }
   }, [])
-  return [ref, width] as const
+  return [ref, width, compact] as const
 }
 function Axes({
   x,
@@ -30,35 +53,48 @@ function Axes({
   ylabel,
   compact = false,
 }: {
-  x: ReturnType<typeof scale>
-  y: ReturnType<typeof scale>
+  x: Axis
+  y: Axis
   xlabel: string
   ylabel: string
   compact?: boolean
 }) {
   const [l, r] = x.range(),
     [b, t] = y.range()
+  const xs = ticks(x, Math.max(3, Math.floor((r - l) / 62)))
+  const ys = ticks(y, compact ? 4 : 5)
+  const labelWidth = Math.max(...xs.map(({ label }) => label.length * 7))
+  const spacing = xs.length > 1 ? xs[1].pos - xs[0].pos : r - l
+  const stride = Math.max(1, Math.ceil((labelWidth + 10) / spacing))
   return (
-    <g className="axes" fill="var(--muted)" textAnchor="middle" fontSize="11.5">
-      {x.ticks(Math.max(3, Math.floor((r - l) / 66))).map((v) => (
-        <g key={v}>
-          <path d={`M${x(v)} ${t}V${b}`} stroke="var(--grid)" strokeDasharray="3 4" />
-          <text x={x(v)} y={b + 17}>
-            {fmt(v, 4)}
+    <g
+      className="axes"
+      fill="var(--muted)"
+      textAnchor="middle"
+      fontSize="11.5"
+      style={{ fontVariantNumeric: 'tabular-nums' }}
+    >
+      {xs.filter((_, i) => i % stride === 0).map(({ pos, label }) => (
+        <g key={pos}>
+          <path d={`M${pos} ${t}V${b}`} stroke="var(--grid)" strokeWidth=".8" opacity=".54" />
+          <path d={`M${pos} ${b}v4`} stroke="var(--muted)" />
+          <text x={Math.min(pos, r + 16 - label.length * 3.5)} y={b + 18}>
+            {label}
           </text>
         </g>
       ))}
-      {y.ticks(compact ? 4 : 5).map((v) => (
-        <g key={v}>
-          <path d={`M${l} ${y(v)}H${r}`} stroke="var(--grid)" strokeDasharray="3 4" />
-          <text textAnchor="end" x={l - 9} y={y(v) + 4}>
-            {fmt(v, 4)}
+      {ys.map(({ pos, label }) => (
+        <g key={pos}>
+          <path d={`M${l} ${pos}H${r}`} stroke="var(--grid)" strokeWidth=".9" />
+          <path d={`M${l} ${pos}h-4`} stroke="var(--muted)" />
+          <text textAnchor="end" x={l - 9} y={pos + 4}>
+            {label}
           </text>
         </g>
       ))}
-      <path d={`M${l} ${t}V${b}H${r}`} stroke="var(--muted)" fill="none" />
-      <g fill="var(--ink)" fontSize="12.5">
-        <text x={(l + r) / 2} y={b + 36}>
+      <path d={`M${l} ${t}V${b}H${r}`} stroke="var(--muted)" strokeWidth=".95" fill="none" />
+      <g fill="var(--ink)" fontSize={compact ? 14 : 12.5} fontWeight="500">
+        <text x={(l + r) / 2} y={b + 37}>
           {xlabel}
         </text>
         <text transform={`translate(14,${(b + t) / 2}) rotate(-90)`}>{ylabel}</text>
@@ -66,7 +102,6 @@ function Axes({
     </g>
   )
 }
-const scale = (lo: number, hi: number, l: number, r: number) => scaleLinear().domain([lo, hi]).range([l, r])
 interface Linked {
   e: Experiment
   runs: Runs
@@ -92,8 +127,8 @@ export function TimePlot({
   toggle?: () => void
   run?: number
 }) {
-  const [ref, w] = useWidth()
-  const h = expand ? 450 : Math.round(clamp(w * 0.4, 235, 320))
+  const [ref, w, compact] = usePlotSize()
+  const h = expand ? 450 : compact ? 218 : Math.round(clamp(w * 0.4, 235, 320))
   const uid = useId().replace(/\W/g, ''),
     [hidden, hide] = useState<string[]>([])
   const [cursor, point] = useState<number | null>(null)
@@ -106,7 +141,7 @@ export function TimePlot({
   const [lo, hi] = view,
     span = hi - lo
   const zoom = (factor: number) => {
-    const mid = cursor === null ? (lo + hi) / 2 : cursor / n
+    const mid = cursor === null ? (lo + hi) / 2 : tr.t[Math.min(cursor, n)] / t
     const delta = clamp(factor * span, Math.min(1, 10 / n), 1)
     const a = clamp(mid - delta / 2, 0, 1 - delta)
     change([a, a + delta])
@@ -121,10 +156,11 @@ export function TimePlot({
     [runs, e, hidden]
   )
   const max = showSignal ? Math.max(dataMax, high(tr.signal)) : dataMax
-  const x = scale(lo * t, hi * t, max < 0.1 ? 76 : 52, w - 19)
-  const y = scale(0, max, h - 43, 12).nice(5)
-  const from = Math.max(0, Math.floor(lo * n) - 1),
-    to = Math.min(last, Math.ceil(hi * n) + 1)
+  const y = scale(0, max, h - 45, 12).nice(5)
+  const x = scale(lo * t, hi * t, leftMargin(y, 5), w - 19)
+  const sample = (pixel: number) => bisectCenter(tr.t, x.invert(pixel))
+  const from = Math.max(0, bisectCenter(tr.t, lo * t) - 1),
+    to = Math.min(last, bisectCenter(tr.t, hi * t) + 1)
   const lines = useMemo(
     () =>
       runs.traces.map((a) =>
@@ -143,6 +179,9 @@ export function TimePlot({
       w - 19
     )
   const markerX = x(tr.t[index])
+  const visible = markerX >= x.range()[0] && markerX <= w - 18
+  const signalPath = e.signal.type === 'increasing' || e.signal.type === 'decreasing' ? path : stepPath
+  const timeLabel = e.net.kind === 'hill' ? 'Time (model units)' : 'Time (units of 1/δₓ)'
   return (
     <div className="timePlot" ref={ref}>
       <div className="line-tools">
@@ -150,6 +189,7 @@ export function TimePlot({
           {e.net.genes.map((g, i) => (
             <button
               key={g.id}
+              title={`${hidden.includes(g.id) ? 'Show' : 'Hide'} ${g.name}`}
               onPointerEnter={() => hover?.(g.id)}
               onPointerLeave={() => hover?.()}
               className={hidden.includes(g.id) ? 'faint' : ''}
@@ -162,7 +202,14 @@ export function TimePlot({
               {g.name}
             </button>
           ))}
-          {showSignal && <span>┄ S</span>}
+          {showSignal && (
+            <span title="Sampled input on the same scale as expression" style={{ color: 'var(--ochre)' }}>
+              <svg width="19" height="12" aria-hidden="true">
+                <path d="M0 6H19" stroke="currentColor" strokeWidth="2" strokeDasharray="5 3" />
+              </svg>{' '}
+              S
+            </span>
+          )}
         </div>
         <div className="tools">
           {span < 1 && (
@@ -200,27 +247,27 @@ export function TimePlot({
             change([a, a + span])
             start.current = p
           }
-          point(clamp(Math.round(x.invert(p) / e.settings.dt), 0, n))
+          point(sample(p))
         }}
         onPointerLeave={() => point(null)}
         onPointerCancel={() => (start.current = null)}
         onPointerUp={(ev) => {
-          if (span === 1) scrub?.(clamp(Math.round(x.invert(position(ev)) / e.settings.dt), 0, n))
+          if (span === 1) scrub?.(sample(position(ev)))
           start.current = null
         }}
       >
         <defs>
           <clipPath id={uid}>
-            <rect x={x.range()[0]} y="9" width={w - 18 - x.range()[0]} height={h - 49} />
+            <rect x={x.range()[0]} y="9" width={w - 18 - x.range()[0]} height={h - 51} />
           </clipPath>
         </defs>
-        <Axes x={x} y={y} xlabel="Time (t)" ylabel="Expression" />
+        <Axes x={x} y={y} xlabel={timeLabel} ylabel={showSignal ? 'Expression and input S' : 'Expression'} />
         <g clipPath={`url(#${uid})`} fill="none" strokeLinejoin="round" strokeLinecap="round">
           {showSignal && (
             <path
-              d={path(tr.signal.slice(from, to + 1).map((v, j) => [x(tr.t[j + from]), y(v)])) ?? ''}
+              d={signalPath(tr.signal.slice(from, to + 1).map((v, j) => [x(tr.t[j + from]), y(v)])) ?? ''}
               stroke="var(--ochre)"
-              data-series="Input S"
+              data-series="Sampled input S"
               strokeDasharray="5 4"
               strokeWidth="1.7"
             />
@@ -249,9 +296,12 @@ export function TimePlot({
             ))
           )}
         </g>
-        {(cursor !== null || last < n) && markerX >= x.range()[0] && markerX <= w - 18 && (
+        {(cursor !== null || last < n) && visible && (
           <g>
-            <path d={`M${markerX} 10V${y(0)}`} stroke="var(--muted)" strokeDasharray="4 3" />
+            <path d={`M${markerX} 12V${y(0)}`} stroke="var(--muted)" strokeDasharray="4 3" />
+            {showSignal && (
+              <circle cx={markerX} cy={y(tr.signal[index])} r="3.5" fill="var(--ochre)" stroke="var(--panel)" />
+            )}
             {tr.values[index].map(
               (v, i) =>
                 !hidden.includes(e.net.genes[i].id) && (
@@ -261,7 +311,7 @@ export function TimePlot({
                     cy={y(v)}
                     r="4"
                     fill={colour(i)}
-                    stroke="var(--paper)"
+                    stroke="var(--panel)"
                     strokeWidth="1.5"
                   />
                 )
@@ -269,15 +319,26 @@ export function TimePlot({
           </g>
         )}
       </svg>
-      {cursor !== null && (
-        <div className="tooltip" style={{ left: clamp(markerX + 12, 0, w - 138) }}>
-          t = {fmt(tr.t[index], 5)}
-          {tr.values[index].map((v, i) => (
-            <div key={i} style={{ color: colour(i) }}>
-              {e.net.genes[i].name} &nbsp; {fmt(v, 5)}
+      {cursor !== null && visible && (
+        <div
+          className="tooltip"
+          style={markerX > w / 2 ? { right: w - markerX + 12 } : { left: markerX + 12 }}
+        >
+          <strong>t = {fmt(tr.t[index], 7)}</strong>
+          {tr.values[index].map((v, i) =>
+            !hidden.includes(e.net.genes[i].id) && (
+              <div className="row" key={i} style={{ color: colour(i) }}>
+                <span>{e.net.genes[i].name}</span>
+                <span>{fmt(v, 5)}</span>
+              </div>
+            )
+          )}
+          {showSignal && (
+            <div className="row" style={{ color: 'var(--ochre)' }}>
+              <span>S</span>
+              <span>{fmt(tr.signal[index], 5)}</span>
             </div>
-          ))}
-          {showSignal && <div>S &nbsp;{fmt(tr.signal[index])}</div>}
+          )}
         </div>
       )}
     </div>
@@ -285,8 +346,8 @@ export function TimePlot({
 }
 type FieldProps = {
   e: Experiment
-  x: ReturnType<typeof scale>
-  y: ReturnType<typeof scale>
+  x: Axis
+  y: Axis
   i: number
   j: number
 }
@@ -303,6 +364,7 @@ function FlowField({ e, x, y, i, j }: FieldProps) {
     const a = l + (((k % 12) + 0.5) * (r - l)) / 12,
       c = t + ((Math.floor(k / 12) + 0.5) * (b - t)) / 8
     const v = at(a, c)
+    if (v[i] === 0 && v[j] === 0) return null
     const ang = (Math.atan2(y(v[j]) - y(0), x(v[i]) - x(0)) * 180) / Math.PI
     return (
       <path
@@ -322,7 +384,9 @@ function FlowField({ e, x, y, i, j }: FieldProps) {
   const speed = values.map((v) => Math.log10(Math.hypot(...v) + 1e-12))
   const ranked = [...speed].sort((p, q) => p - q)
   const [slow, fast] = [0.01, 0.99].map((q) => ranked[Math.floor(q * (ranked.length - 1))])
-  const speeds = Array.from({ length: 9 }, (_, k) => slow + ((k + 0.5) * (fast - slow)) / 9)
+  const speeds = fast > slow
+    ? Array.from({ length: 7 }, (_, k) => slow + ((k + 0.5) * (fast - slow)) / 7)
+    : []
   function level(field: number[], threshold: number) {
     const shape = contours().size([n, n]).thresholds([threshold])(field)[0]
     return shape.coordinates
@@ -346,8 +410,8 @@ function FlowField({ e, x, y, i, j }: FieldProps) {
   }
   return (
     <g>
-      {speeds.map((v) => (
-        <path key={v} d={level(speed, v)} fill="none" stroke="var(--blue)" strokeWidth=".9" opacity=".34" />
+      {speeds.map((v, k) => (
+        <path key={k} d={level(speed, v)} fill="none" stroke="var(--blue)" strokeWidth=".85" opacity=".23" />
       ))}
       {vectors}
       {[i, j].map((idx) => (
@@ -359,8 +423,9 @@ function FlowField({ e, x, y, i, j }: FieldProps) {
           )}
           fill="none"
           stroke={colour(idx)}
-          strokeWidth="1.4"
-          strokeDasharray="4 3"
+          data-series={e.net.genes[idx].name + ' nullcline'}
+          strokeWidth="1.5"
+          strokeDasharray="5 4"
         />
       ))}
     </g>
@@ -442,8 +507,8 @@ export function Phase(props: PhaseProps) {
 }
 
 function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i: number; j: number }) {
-  const [ref, w] = useWidth(),
-    h = 268
+  const [ref, w, compact] = usePlotSize()
+  const h = compact ? 208 : 268
   const genes = e.net.genes
   const uid = useId().replace(/\W/g, '')
   const field = genes.length === 2 && e.signal.type === 'constant' && !e.net.pythonOnly
@@ -452,9 +517,9 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
       ...runs.traces.flatMap((t) => t.values.map((v) => v[axis])),
       ...(field ? runs.roots.map((r) => r.x[axis]) : []),
     ])
-  const left = max(j) < 0.1 ? 75 : 55
+  const y = scale(0, max(j), h - 45, 10).nice(4)
+  const left = leftMargin(y, 4)
   const x = scale(0, max(i), left, w - 18).nice(5)
-  const y = scale(0, max(j), h - 43, 9).nice(4)
   return (
     <div ref={ref}>
       <svg
@@ -467,7 +532,7 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
           const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(
             ev.currentTarget.getScreenCTM()!.inverse()
           )
-          if (p.x >= left && p.y <= h - 43 && p.y >= 9 && p.x <= w - 18)
+          if (p.x >= left && p.y <= y.range()[0] && p.y >= y.range()[1] && p.x <= w - 18)
             setInitial(i, j, +x.invert(p.x).toPrecision(4), +y.invert(p.y).toPrecision(4))
         }}
       >
@@ -488,6 +553,9 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
         {field && <Field e={e} x={x} y={y} i={i} j={j} />}
         {runs.traces.map((tr, k) => {
           const pts = tr.values.slice(0, frame + 1).map((v) => [x(v[i]), y(v[j])])
+          const last = pts.length - 1
+          const coordinates = (p: number) =>
+            `${genes[i].name} = ${fmt(tr.values[p][i], 5)}, ${genes[j].name} = ${fmt(tr.values[p][j], 5)}`
           const mid = Math.floor(pts.length * 0.38)
           return (
             <g key={k} opacity={k === run ? 1 : 0.35}>
@@ -495,7 +563,7 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
                 d={path(pts) ?? ''}
                 stroke="var(--blue)"
                 fill="none"
-                strokeWidth="1.9"
+                strokeWidth={k === run ? 2.2 : 1.5}
                 strokeLinejoin="round"
               />
               {mid > 0 && (
@@ -509,12 +577,23 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
               <circle
                 cx={pts[0][0]}
                 cy={pts[0][1]}
-                r="3.7"
-                fill="var(--paper)"
-                stroke="var(--blue)"
-                strokeWidth="1.6"
-              />
-              <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r="4" fill="var(--red)" stroke="var(--paper)" />
+                r="4"
+                fill="var(--panel)"
+                stroke="var(--teal)"
+                strokeWidth="2"
+              >
+                <title>{`Initial state · ${coordinates(0)}`}</title>
+              </circle>
+              <circle
+                cx={pts[last][0]}
+                cy={pts[last][1]}
+                r="4.5"
+                fill="var(--red)"
+                stroke="var(--panel)"
+                strokeWidth="1.5"
+              >
+                <title>{`t = ${fmt(tr.t[last], 5)} · ${coordinates(last)}`}</title>
+              </circle>
             </g>
           )
         })}
@@ -527,11 +606,9 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
               r="4"
               stroke="var(--ink)"
               strokeWidth="1.7"
-              fill={r.stability === 'stable' ? 'var(--ink)' : 'var(--paper)'}
+              fill={r.stability === 'stable' ? 'var(--ink)' : 'var(--panel)'}
             >
-              <title>
-                {r.stability} · {r.x.map((v) => fmt(v)).join(', ')}
-              </title>
+              <title>{`${r.stability} · ${r.x.map((v) => fmt(v)).join(', ')}`}</title>
             </circle>
           ))}
       </svg>

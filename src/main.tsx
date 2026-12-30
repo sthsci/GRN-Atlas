@@ -25,7 +25,10 @@ import {
   ArrowRight,
   Layers,
   ChartSpline,
+  Activity,
+  ArrowUpRight,
 } from 'lucide-react'
+import thinker from '../docs/assets/grn-atlas.svg?inline'
 import type { Experiment } from './types'
 import { TimePlot, Phase, type Runs } from './Plots'
 import { preset, presets, fmt, clamp, colour, initialStates } from './presets'
@@ -44,9 +47,9 @@ import {
 } from './io'
 import { NetworkPanel, Parameters, Signal, Solver, type Edit, type Selection } from './Editor'
 import { pythonScript, pythonReplay } from './python'
-import { Icon, Mark, Modal } from './ui'
+import { Icon, Modal } from './ui'
 import { Gallery } from './Gallery'
-import { Strata, layerTone, tone } from './ink'
+import { Strata } from './ink'
 import { Theory } from './Theory'
 import '@fontsource-variable/schibsted-grotesk'
 import 'katex/dist/katex.min.css'
@@ -286,8 +289,8 @@ function App() {
       <div className="navBar">
         <div className="navInner">
           <button className="brand" onClick={() => navigate('Simulator')}>
-            <Mark />
-            GRN Atlas
+            <img src={thinker} width="54" height="54" alt="" />
+            <span>GRN Atlas</span>
           </button>
           <nav aria-label="Workspace">
             {tabs.map((t) => (
@@ -339,7 +342,7 @@ function App() {
         </div>
       </div>
       <main>
-        <section hidden={page !== 'Simulator'}>
+        <section className="simulator" hidden={page !== 'Simulator'}>
           <div className="top">
             <div className="title">
               <button
@@ -350,22 +353,21 @@ function App() {
                 <h1>{net.name}</h1>
                 <ChevronDown />
               </button>
-              <p className="subtitle">
-                {opts?.[1] ?? 'Select a gene or interaction to edit its parameters.'}
-              </p>
+              <div className="modelMeta">
+                <span>{net.genes.length} {net.genes.length === 1 ? 'gene' : 'genes'}</span>
+                <span>{net.edges.length} {net.edges.length === 1 ? 'interaction' : 'interactions'}</span>
+                {opts?.[2] && (
+                  <a
+                    href={'https://doi.org/' + opts[2]}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={'Reference for ' + opts[0] + ' · ' + opts[2]}
+                  >
+                    Reference <ArrowUpRight size={14} />
+                  </a>
+                )}
+              </div>
             </div>
-            <dl className="captions">
-              {[
-                ['Genes', net.genes.length],
-                ['Interactions', net.edges.length],
-                ['Observed', info?.label ?? '—'],
-              ].map(([term, value]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
             <div className="tools commands">
               <Icon label="Undo" onClick={() => undo()} disabled={!past.length}>
                 <Undo2 />
@@ -418,6 +420,17 @@ function App() {
             <section className="charts panel">
               <div className="row section-head">
                 <h3>Time series</h3>
+                {info && (
+                  <button
+                    className={'behaviour ' + info.label}
+                    onClick={() => open('Numerical diagnostics')}
+                    title={info.note}
+                    aria-label={'Observed dynamics: ' + info.label + '. View numerical diagnostics'}
+                  >
+                    <Activity aria-hidden="true" />
+                    {info.label}
+                  </button>
+                )}
               </div>
               {!active ? (
                 <div className="empty">
@@ -493,17 +506,17 @@ function App() {
                       )}
                       <div className="stats">
                         <div className="row">
-                          <h3>Dynamics</h3>
+                          <h3>Statistics</h3>
                           <span className="selectedName" style={{ color: colour(idx) }}>
                             {name}
                           </span>
                         </div>
                         <dl>
                           {[
-                            ['Period', info.period == null ? '—' : fmt(info.period, 4)],
-                            ['Amplitude', fmt(info.amplitude[idx], 4)],
+                            ['Peak to peak', fmt(info.amplitude[idx], 4)],
                             ['Mean', fmt(info.mean[idx], 4)],
                             ['Variance', fmt(info.variance[idx], 4)],
+                            ['Run period', info.period == null ? '—' : fmt(info.period, 4)],
                           ].map(([k, v]) => (
                             <div key={k}>
                               <dt>{k}</dt>
@@ -511,7 +524,9 @@ function App() {
                             </div>
                           ))}
                         </dl>
-                        <p className="hint">Last half of the run</p>
+                        <p className="hint">
+                          Last half · <i>t</i> = {fmt(tr.t[n] / 2, 4)}–{fmt(tr.t[n], 4)}
+                        </p>
                         <button className="textAction" onClick={() => open('Numerical diagnostics')}>
                           Diagnostics <ArrowRight />
                         </button>
@@ -570,39 +585,37 @@ function App() {
               <span className="clock">
                 t = {fmt(tr?.t[frame] ?? 0, 4)} <small>of {e.settings.duration}</small>
               </span>
+              <div className="timeline" title="Stacked expression over time. Drag to inspect a sample.">
+                {tr && (
+                  <>
+                    <Strata values={tr.values} />
+                    <i style={{ left: (n ? frame / n : 0) * 100 + '%' }} />
+                  </>
+                )}
+                <input
+                  type="range"
+                  aria-label="Timeline"
+                  aria-valuetext={tr ? 'Time ' + tr.t[frame] : undefined}
+                  min={0}
+                  max={n}
+                  value={frame}
+                  disabled={!tr}
+                  onChange={(ev) => jump(+ev.target.value)}
+                />
+              </div>
+              {tr && (
+                <span className="instant" title="Selected gene at the playback time">
+                  <i style={{ color: colour(idx) }}>{name}</i> {fmt(tr.values[frame][idx], 4)}
+                </span>
+              )}
               <button className="solver" aria-label="Solver settings" onClick={() => open('Solver settings')}>
                 <Settings2 /> RK45 <span>·</span> Settings
               </button>
             </div>
-            <div className="timeline">
-              {tr && (
-                <>
-                  <Strata values={tr.values} />
-                  <ul aria-hidden="true">
-                    {net.genes.slice(0, 5).map((g, i) => (
-                      <li key={g.id}>
-                        <b style={{ background: tone(layerTone(i, net.genes.length)) }} />
-                        {g.name}
-                      </li>
-                    ))}
-                  </ul>
-                  <i style={{ left: pos * 100 + '%' }} />
-                </>
-              )}
-              <input
-                type="range"
-                aria-label="Timeline"
-                min={0}
-                max={n}
-                value={frame}
-                disabled={!tr}
-                onChange={(ev) => jump(+ev.target.value)}
-              />
-            </div>
           </div>
           <div className="footnote">
-            <span>The bands stack the expression of each gene over time. Drag across them to scrub.</span>
-            <span>{tr ? tr.steps + ' steps · ' + tr.rejected + ' rejected' : ''}</span>
+            <span>{opts?.[1] ?? 'Select a gene or interaction to edit its parameters.'}</span>
+            {tr && <span>Δt = {e.settings.dt} · {tr.t.length} samples · {tr.steps} accepted · {tr.rejected} rejected</span>}
           </div>
         </section>
         <Suspense fallback={<p>Loading…</p>}>
@@ -834,6 +847,11 @@ function App() {
             <div className="diagnostics">
               <h3>{info.label}</h3>
               <p>{info.note}</p>
+              <p>
+                Gene statistics use samples from the last half of the trajectory. Peak to peak is the
+                maximum minus the minimum. The period estimates the time between successive peaks in
+                a repeating trajectory and applies to the run as a whole.
+              </p>
               <p>
                 Residual ‖f‖∞ = {fmt(info.residual, 5)} · {tr.steps} accepted · {tr.rejected} rejected
               </p>

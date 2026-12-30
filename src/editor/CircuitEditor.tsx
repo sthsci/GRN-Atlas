@@ -175,7 +175,9 @@ export function NetworkPanel({ e, edit, sel, select, hover, focus, onSignal }: P
                 </button>
               </div>
             )}
-            {hill && !net.reactionModel && genes.length > 0 && <p className="hint">Drag a connector onto a gene to add repression. Use Interaction to choose either sign.</p>}
+            {hill && !net.reactionModel && genes.length > 0 && (
+              <p className="hint">Drag a connector to repress a gene. Choose Interaction for either sign.</p>
+            )}
             {hill && adding && genes.length > 0 && (
               <LinkForm
                 key={sel.gene}
@@ -198,7 +200,7 @@ export function NetworkPanel({ e, edit, sel, select, hover, focus, onSignal }: P
       <div className="block">
         <div className="row">
           <h3>Model</h3>
-          <span className="mini">{net.pythonOnly ? 'Per-gene mechanisms' : hill ? 'Hill' : 'Promoter occupancy'}</span>
+          <span className="mini">{net.pythonOnly ? 'Per-gene mechanisms' : hill ? 'Hill regulation' : 'Promoter occupancy'}</span>
         </div>
         {hill && !net.pythonOnly ? (
           <label className="stack">
@@ -459,7 +461,7 @@ export function Parameters({
                 </div>
               ) : (
                 <p className="hint">
-                  Select an interaction to edit its sign, threshold and Hill coefficient.
+                  Select a link to edit its sign, threshold K and Hill coefficient n.
                 </p>
               )}
             </div>
