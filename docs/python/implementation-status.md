@@ -1,6 +1,6 @@
 # Implementation and validation record
 
-Implementation date: 30 December 2026. Baseline: `36acc005d93bc18fe6e8ffc5035fa3ed9970ded0`. The supplied [implementation plan](implementation-plan.md) is retained for traceability. The implementation and API documentation have been pushed to GitHub. PyPI and Zenodo publication are being prepared; see the [release procedure](releasing.md). Stored scientific reference data has not been replaced.
+Implementation date: 30 December 2026. Baseline: `36acc005d93bc18fe6e8ffc5035fa3ed9970ded0`. The supplied [implementation plan](implementation-plan.md) is retained for traceability. Version 0.1.0 is published on [PyPI](https://pypi.org/project/grnatlas/0.1.0/) and [Zenodo](https://doi.org/10.5281/zenodo.25803145), from tag `v0.1.0` at commit `d39fa76a07fd58be434b5ccdadc42e9bf094b039`. The [release workflow](https://github.com/sthsci/GRN-Atlas/actions/runs/52806725283) passed all package, notebook, scientific, and website checks, then verified the public PyPI file checksums and a clean installation. All six public Zenodo downloads match the prepared release files. See the [release procedure](releasing.md). Stored scientific reference data has not been replaced.
 
 ## Delivered work
 

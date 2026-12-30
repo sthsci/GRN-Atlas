@@ -72,3 +72,7 @@ Each substantial notebook has an adjacent runnable `.py` file. Stored notebook o
 | [SBML](../../python/examples/07_sbml.ipynb) | Validated export and strict editable import |
 
 See [model assumptions and sampling](methods.md), [runtime compatibility](compatibility.md), and the [implementation and validation record](implementation-status.md). Published AC–DC values retain their [original attribution](../acdc.md); other example settings are illustrative, not fitted measurements.
+
+## Cite and archive an analysis
+
+GRN Atlas 0.1.0 is archived on [Zenodo](https://zenodo.org/records/25803145), including the tested wheel, source distribution, tagged repository, and checksums. Cite [doi:10.5281/zenodo.25803145](https://doi.org/10.5281/zenodo.25803145) for this version; [CITATION.cff](../../CITATION.cff) provides the citation metadata. Keep your experiment JSON and result files alongside the software version used.

@@ -4,7 +4,7 @@
 
 GRN Atlas combines a headless scientific API with an optional interactive Jupyter circuit editor. Construct a network, choose its regulatory mechanisms, simulate its dynamics, and keep the complete experiment alongside the results.
 
-[Documentation](https://sthsci.github.io/GRN-Atlas/api/) · [API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference) · [Web simulator](https://sthsci.github.io/GRN-Atlas/)
+[Documentation](https://sthsci.github.io/GRN-Atlas/api/) · [API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference) · [Web simulator](https://sthsci.github.io/GRN-Atlas/) · [Zenodo archive](https://doi.org/10.5281/zenodo.25803144)
 
 ## Installation
 
@@ -79,6 +79,10 @@ This release supports forward modelling and exploration. Attractor summaries are
 The validation suite includes analytical and statistical checks, installed-wheel tests on Python 3.11–3.13, a live Jupyter workflow, 30 AC–DC reference endpoints, and comparison with an independent SBML engine. The [API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference) documents individual methods and their assumptions.
 
 ## Citation and license
+
+Cite version 0.1.0 as:
+
+> Sung, E. (2026). *GRN Atlas: modelling and simulation of gene regulatory networks* (Version 0.1.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25803145](https://doi.org/10.5281/zenodo.25803145)
 
 Citation metadata is included in `grnatlas/data/CITATION.cff`. Record the package version used for an analysis. For the published AC–DC examples, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715); data provenance is bundled in `grnatlas/data/provenance.md`.
 

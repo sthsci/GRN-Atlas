@@ -50,6 +50,7 @@ const guideToc: Record<string, TocItem[]> = {
     { id: 'optional-dependencies', label: 'Optional dependencies' },
     { id: 'notebook-install', label: 'Jupyter editor' },
     { id: 'verify-install', label: 'Verify installation' },
+    { id: 'citation', label: 'Cite GRN Atlas' },
   ],
   quickstart: [
     { id: 'first-run', label: 'Run a preset' },
@@ -800,6 +801,17 @@ function Installation() {
           'import grnatlas as ga\n\nresult = ga.preset("constitutive").run()\nprint(result.ids)           # (\'x\',)\nprint(result.values.shape)  # (1201, 1)'
         }
       />
+      <SectionTitle id="citation">Cite GRN Atlas</SectionTitle>
+      <p>
+        Cite the version used in your analysis. The{' '}
+        <a href="https://zenodo.org/records/25803145">Zenodo release archive</a> preserves
+        the tested Python distributions, tagged source, documentation, and checksums.
+      </p>
+      <p>
+        Sung, E. (2026). <em>GRN Atlas: modelling and simulation of gene regulatory networks</em>{' '}
+        (Version 0.1.0) [Computer software]. Zenodo.{' '}
+        <a href="https://doi.org/10.5281/zenodo.25803145">doi:10.5281/zenodo.25803145</a>.
+      </p>
       <div className="next-guide">
         <span>Ready to build?</span>
         <a href="?page=quickstart">
@@ -1472,6 +1484,9 @@ export function App() {
             <span>v{reference.version} · MIT license</span>
             <a href="https://pypi.org/project/grnatlas/">
               PyPI <ExternalLink size={12} />
+            </a>
+            <a href="https://doi.org/10.5281/zenodo.25803144">
+              Zenodo <ExternalLink size={12} />
             </a>
             <a href="https://github.com/sthsci/GRN-Atlas">
               Project on GitHub <ExternalLink size={12} />

@@ -2,12 +2,20 @@
 
 The Python distribution is `grnatlas`; the repository and scientific software are GRN Atlas. The initial version is **0.1.0**, an alpha release. PyPI and Zenodo publication are separate operations. A successful Git push or build does not mean either service has published the release.
 
-## Current preparation
+## Published release
 
-- Package metadata, the PyPI description, citation metadata, and `.zenodo.json` describe the same software and version.
-- `release.yml` publishes through PyPI Trusted Publishing, after the Python and website workflows pass on the selected version tag.
-- The release workflow downloads the exact tested distribution artifact. It then verifies PyPI checksums and installs the public package outside the checkout.
-- The PyPI pending publisher is configured. Publication runs from a matching version tag. A GRN Atlas DOI will be recorded when the Zenodo software archive is created.
+Version **0.1.0** was published on **30 December 2026**, from tag `v0.1.0` at commit `d39fa76a07fd58be434b5ccdadc42e9bf094b039`.
+
+| Resource | Verified publication |
+| --- | --- |
+| Python distributions | [PyPI 0.1.0](https://pypi.org/project/grnatlas/0.1.0/) |
+| Version archive | [doi:10.5281/zenodo.25803145](https://doi.org/10.5281/zenodo.25803145) |
+| All versions | [doi:10.5281/zenodo.25803144](https://doi.org/10.5281/zenodo.25803144) |
+| Validation and publication | [Release workflow](https://github.com/sthsci/GRN-Atlas/actions/runs/52806725283) |
+
+The release workflow passed all package, notebook, scientific, and website checks. Trusted Publishing uploaded the tested distribution artifact; verification matched the public PyPI checksums and installed the package outside the checkout. The six public Zenodo files were downloaded and checked against the prepared archive.
+
+The first version's DOI was assigned after the tagged distributions were built. It is recorded in the online citation metadata and documentation. The original tag and distribution files remain unchanged; reserve the DOI before building subsequent releases.
 
 ## One-time PyPI setup
 

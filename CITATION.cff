@@ -4,6 +4,7 @@ type: software
 title: GRN Atlas
 version: 0.1.0
 date-released: "2026-12-30"
+doi: 10.5281/zenodo.25803145
 url: https://sthsci.github.io/GRN-Atlas/
 authors:
   - family-names: Sung

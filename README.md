@@ -6,11 +6,12 @@
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-233BAC)](python/pyproject.toml)
 [![PyPI](https://img.shields.io/pypi/v/grnatlas?color=233BAC)](https://pypi.org/project/grnatlas/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25803144.svg)](https://doi.org/10.5281/zenodo.25803144)
 [![License: MIT](https://img.shields.io/badge/License-MIT-233BAC)](LICENSE)
 
 GRN Atlas is a Python package and interactive web application for modelling gene regulatory networks. Start with a circuit diagram or a few lines of Python, choose a regulatory mechanism, and follow the response to changing parameters, initial conditions, and input signals.
 
-**[Web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference)** · **[PyPI](https://pypi.org/project/grnatlas/)** · **[Python guide](docs/python/README.md)** · **[Tutorials](python/examples)**
+**[Web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference)** · **[PyPI](https://pypi.org/project/grnatlas/)** · **[Zenodo](https://doi.org/10.5281/zenodo.25803144)** · **[Python guide](docs/python/README.md)** · **[Tutorials](python/examples)**
 
 ## What you can do
 
@@ -128,7 +129,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow, [the validatio
 
 ## Citation
 
-Use [CITATION.cff](CITATION.cff) and record the package version or Git commit used in your analysis. A project DOI will be added after the first Zenodo record is published.
+If you use GRN Atlas in your research, cite the software release and record the version used in your analysis:
+
+> Sung, E. (2026). *GRN Atlas: modelling and simulation of gene regulatory networks* (Version 0.1.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25803145](https://doi.org/10.5281/zenodo.25803145)
+
+[CITATION.cff](CITATION.cff) provides machine-readable citation metadata. The [Zenodo archive](https://zenodo.org/records/25803145) preserves the tested Python distributions, tagged source, documentation, and checksums. The [all-versions DOI](https://doi.org/10.5281/zenodo.25803144) identifies the software across releases.
 
 For the AC–DC models and published parameters, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715). The source paper's archive identifiers refer to that work, not to a GRN Atlas software release.
 
