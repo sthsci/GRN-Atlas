@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Phase, TimePlot, type Runs } from '../Plots'
+import { Phase, TimePlot, type Runs, type PhaseMode } from '../Plots'
 import { fmt } from '../presets'
 import { cluster } from '../explore/study'
 import type { Experiment } from '../types'
@@ -55,12 +55,13 @@ function useLiveRun(e: Experiment, count: number) {
 }
 
 type Props = {
+  mode: PhaseMode
   model: Experiment
   starts: number
   onInitial: (i: number, j: number, x: number, y: number) => void
 }
 
-export function Live({ model, starts, onInitial }: Props) {
+export function Live({ model, starts, onInitial, mode }: Props) {
   const { reply, pending } = useLiveRun(model, starts)
   const [selected, pick] = useState(0)
   const [gene, observe] = useState(0)
@@ -113,6 +114,8 @@ export function Live({ model, starts, onInitial }: Props) {
           <div className="pd-bottom">
             {e.net.genes.length > 1 && (
               <Phase
+                mode={mode}
+                scrub={scrub}
                 e={e}
                 runs={runs}
                 frame={index}

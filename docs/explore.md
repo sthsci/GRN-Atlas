@@ -6,9 +6,17 @@ Open a circuit in **Simulator**, then choose **Explore**. A default study starts
 
 Choose **Phase diagram** to map the current circuit. The default repressilator varies the Hill exponent for repression of Y by X and the production rate of Y. Click or drag anywhere on the map to simulate that combination. Use the arrow keys for small steps or hold Shift for larger steps. You can also enter both values directly.
 
-Each tile shows a simulation at its centre. The pin runs a separate simulation at the exact selection, so the two can differ near a boundary. The time series shows how expression changes over time. The phase portrait traces one gene against another. Click in the portrait to change their initial levels. Choose **Open in simulator** to inspect or export the selected run.
+Each tile shows a simulation at its centre. The pin runs a separate simulation at the exact selection, so the two can differ near a boundary. The time series shows how expression changes over time. The phase portrait traces one gene against another. Click in the 2D portrait to change their initial levels. Choose **Open in simulator** to inspect or export the selected run.
 
 Under **Ranges and sampling**, set linear or logarithmic scales, change the grid resolution or try **Three starts** to look for coexisting outcomes. When an axis specifies an initial level, the diagram uses one start per point. Any input signal stays constant throughout each run. Hatching marks uncertain outcomes or failed integrations. Treat the coloured boundaries as estimates from finite simulations. Check a transition by narrowing the ranges and increasing the simulation duration.
+
+## 3D phase portrait
+
+Select **3D** for any circuit with at least three genes. Choose three distinct genes with the selectors. At each sampled time, the three coordinates are the expression levels of those genes. Each axis has its own scale. All starting states share the same scales, which stay fixed during playback. Moving the parameter pin recalculates the trajectories and scales while preserving the viewing angle.
+
+Drag to orbit, Shift-drag to pan, and scroll or pinch to zoom. Hover or tap on the selected trajectory to read the time and expression levels. Teal and red markers indicate the start and current frame. Expand the portrait to scrub through the simulation. With the plot focused, use the arrow keys to orbit, + and − to zoom, and Home to reset the view. Double-clicking also resets the camera.
+
+The simulator exports the current view as a static SVG or PNG. On devices without WebGL 2, the same perspective camera and controls drive a vector rendering. Very long traces use up to 16,384 segments per trajectory for display. The simulation and exported CSV keep all samples.
 
 ## A first experiment
 

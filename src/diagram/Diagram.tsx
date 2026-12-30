@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-re
 import { axesFor, hasInput } from '../explore/study'
 import { clamp, fmt } from '../presets'
 import { Numeric } from '../ui'
+import type { PhaseMode } from '../Plots'
 import type { Experiment } from '../types'
 import { atPoint, defaultAxes, readPoint, validateAxes, type Pair, type Coords } from './model'
 import { Live } from './Live'
@@ -10,6 +11,7 @@ import { Plane } from './Plane'
 import './diagram.css'
 
 interface Props {
+  mode: PhaseMode
   experiment: Experiment
   choose: () => void
   load: (e: Experiment, starts: number) => void
@@ -24,7 +26,7 @@ function limits(axes: Pair, values: Coords): Coords {
   return [clamp(values[0], axes[0].lo, axes[0].hi), clamp(values[1], axes[1].lo, axes[1].hi)]
 }
 
-export default function Diagram({ experiment, choose, load }: Props) {
+export default function Diagram({ experiment, choose, load, mode }: Props) {
   const [base, update] = useState(experiment)
   const choices = useMemo(() => [...axesFor(base), ...axesFor(base, true)], [base])
   const [axes, setAxes] = useState(() => defaultAxes(base))
@@ -232,7 +234,7 @@ export default function Diagram({ experiment, choose, load }: Props) {
             </form>
           </details>
         </section>
-        {!tooLarge && <Live model={model} starts={starts} onInitial={initial} />}
+        {!tooLarge && <Live mode={mode} model={model} starts={starts} onInitial={initial} />}
       </div>
       <p className="pd-note">
         Each tile samples its centre. The pin runs a separate simulation at the selected values. Hatching

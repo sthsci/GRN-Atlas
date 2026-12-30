@@ -6,6 +6,8 @@ GRN Atlas is a browser application for exploring the dynamics of gene regulatory
 
 **Can a circuit oscillate as a signal rises, yet settle at the same signal level on the way down?** Open **Atlas** to try this prediction on two AC–DC circuits with identical wiring and different binding parameters.
 
+[Open the 3D phase portrait](https://sthsci.github.io/GRN-Atlas/#phase-3d) to follow the expression of three genes together. Drag to orbit, scroll or pinch to zoom and hover over the curve to inspect a time point. Expand the plot to move through time. In **Simulator** or **Phase diagram**, choose **3D** to switch views.
+
 ## Run locally
 
 Use Node.js 24 and npm. From the repository root, run
@@ -49,4 +51,4 @@ Run `npm test` for numerical regression tests and `npm run build` for type check
 
 Use [CITATION.cff](CITATION.cff) and record the Git commit used for the analysis. For the AC–DC examples, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715).
 
-The [MIT licence](LICENSE) covers the original GRN Atlas software. The interface uses [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) under the SIL Open Font License 1.1, bundled from Fontsource. See [data provenance](docs/acdc.md#data-provenance) for the source of the published parameter values and labels.
+The [MIT licence](LICENSE) covers the original GRN Atlas software. The 3D view uses [Three.js](public/three-licence.txt). The interface uses [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) under the SIL Open Font License 1.1, bundled from Fontsource. See [data provenance](docs/acdc.md#data-provenance) for the source of the published parameter values and labels.

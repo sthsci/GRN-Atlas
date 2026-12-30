@@ -633,12 +633,16 @@ button.equation > span:first-child {
   text-align: center;
   font-size: 11px;
 }
-.phase label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  white-space: nowrap;
+.phase-select {
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+.phase-select select {
+  max-width: 108px;
+}
+.phase-select button {
+  flex-shrink: 0;
 }
 .stats {
   flex: 1;

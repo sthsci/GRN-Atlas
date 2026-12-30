@@ -5,7 +5,15 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   build: {
-    rollupOptions: { output: { manualChunks: { math: ['katex'], react: ['react', 'react-dom/client'] } } },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/katex/')) return 'math'
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react'
+          if (id.endsWith('/three/build/three.core.js')) return 'three-core'
+        },
+      },
+    },
   },
   test: { include: ['tests/**/*.test.ts'] },
 })

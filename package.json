@@ -16,7 +16,8 @@
     "katex": "0.19.1",
     "lucide-react": "0.523.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",
@@ -24,6 +25,7 @@
     "@types/node": "22.20.1",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "5.2.0",
     "typescript": "5.9.3",
     "vite": "7.3.6",

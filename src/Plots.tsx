@@ -1,10 +1,11 @@
-import { memo, useId, useMemo, useRef, useState, useEffect } from 'react'
+import { lazy, Suspense, memo, useId, useMemo, useRef, useState, useEffect } from 'react'
 import { scaleLinear, line, contours } from 'd3'
 import type { Experiment, Trace, Equilibrium, Features } from './types'
 import { clamp, colour, fmt } from './presets'
 import { rhs } from './engine'
 import { Icon } from './ui'
 import { ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCcw } from 'lucide-react'
+const Portrait3D = lazy(() => import('./portrait/Portrait3D'))
 export type Runs = { traces: Trace[]; roots: Equilibrium[]; features: Features[] }
 const path = line<number[]>()
   .x((p) => p[0])
@@ -365,81 +366,97 @@ function FlowField({ e, x, y, i, j }: FieldProps) {
     </g>
   )
 }
-export function Phase({
-  e,
-  runs,
-  frame,
-  setInitial,
-  run = 0,
-}: Linked & { setInitial: (i: number, j: number, x: number, y: number) => void; run?: number }) {
+export type PhaseMode = { spatial: boolean; setSpatial: (on: boolean) => void }
+type PhaseProps = Linked & {
+  run: number
+  setInitial: (i: number, j: number, x: number, y: number) => void
+  mode: PhaseMode
+  scrub: (frame: number) => void
+}
+type Axes3 = [number, number, number]
+const selectors = ['Horizontal gene', 'Vertical gene', 'Depth gene']
+
+export function Phase(props: PhaseProps) {
+  const {
+    e,
+    mode: { spatial, setSpatial },
+  } = props
+  const genes = e.net.genes
+  const [axes, setAxes] = useState<Axes3>([0, 1, 2])
+  const three = spatial && genes.length >= 3
+  function choose(axis: number, gene: number) {
+    const next: Axes3 = [...axes]
+    const other = axes.indexOf(gene)
+    if (other !== -1) next[other] = axes[axis]
+    next[axis] = gene
+    setAxes(next)
+  }
+  return (
+    <div className="phase">
+      <div className="row">
+        <h3>Phase portrait</h3>
+        <div className="tools phase-select">
+          {axes.slice(0, three ? 3 : 2).map((value, k) => (
+            <select
+              aria-label={selectors[k]}
+              key={k}
+              value={value}
+              onChange={(ev) => choose(k, +ev.target.value)}
+            >
+              {genes.map((g, i) => (
+                <option value={i} key={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          ))}
+          {genes.length >= 3 && (
+            <button
+              type="button"
+              aria-pressed={three}
+              className={'tiny ' + (three ? 'active' : '')}
+              title={three ? 'Return to 2D' : 'Orbit three genes in 3D'}
+              onClick={() => setSpatial(!three)}
+            >
+              3D
+            </button>
+          )}
+        </div>
+      </div>
+      {three ? (
+        <Suspense fallback={<p className="hint">Preparing 3D view…</p>}>
+          <Portrait3D
+            traces={props.runs.traces}
+            genes={genes}
+            axes={axes}
+            frame={props.frame}
+            scrub={props.scrub}
+            run={props.run}
+          />
+        </Suspense>
+      ) : (
+        <PhasePlane {...props} i={axes[0]} j={axes[1]} />
+      )}
+    </div>
+  )
+}
+
+function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i: number; j: number }) {
   const [ref, w] = useWidth(),
     h = 268
-  const [a, chooseA] = useState(0),
-    [b, chooseB] = useState(1)
   const genes = e.net.genes
-  const i = a < genes.length ? a : 0,
-    j = b < genes.length && b !== i ? b : i === 0 ? 1 : 0
   const uid = useId().replace(/\W/g, '')
-  const [three, toggle] = useState(false)
-  const z = genes.length === 3 && three ? 3 - i - j : -1
-  const [angle, rotate] = useState(0.7)
   const field = genes.length === 2 && e.signal.type === 'constant'
   const max = (axis: number) =>
     high([
       ...runs.traces.flatMap((t) => t.values.map((v) => v[axis])),
       ...(field ? runs.roots.map((r) => r.x[axis]) : []),
     ])
-  const project = (v: number[]) =>
-    z === -1
-      ? [v[i], v[j]]
-      : [
-          v[i] * Math.cos(angle) - v[j] * Math.sin(angle),
-          v[z] - 0.32 * (v[i] * Math.sin(angle) + v[j] * Math.cos(angle)),
-        ]
-  const projected = z === -1 ? [] : runs.traces.flatMap((tr) => tr.values.map(project))
-  const bound = (axis: number, sign: number) =>
-    projected.reduce((m, v) => Math.max(m, sign * v[axis]), 0) * 1.1
-  const left = z === -1 && max(j) < 0.1 ? 75 : 55
-  const x = scale(z !== -1 ? -bound(0, -1) : 0, z === -1 ? max(i) : bound(0, 1) || 1, left, w - 18).nice(5)
-  const y = scale(z !== -1 ? -bound(1, -1) : 0, z === -1 ? max(j) : bound(1, 1) || 1, h - 43, 9).nice(4)
-  const select = (
-    axis: number,
-    other: number,
-    set: (k: number) => void,
-    swap: (k: number) => void,
-    label: string
-  ) => (
-    <select
-      value={axis}
-      aria-label={label}
-      onChange={(ev) => {
-        const k = +ev.target.value
-        if (k === other) swap(axis)
-        set(k)
-      }}
-    >
-      {genes.map((g, k) => (
-        <option value={k} key={g.id}>
-          {g.name}
-        </option>
-      ))}
-    </select>
-  )
+  const left = max(j) < 0.1 ? 75 : 55
+  const x = scale(0, max(i), left, w - 18).nice(5)
+  const y = scale(0, max(j), h - 43, 9).nice(4)
   return (
-    <div ref={ref} className="phase">
-      <div className="row">
-        <h3>Phase portrait</h3>
-        <div className="tools">
-          {select(i, j, chooseA, chooseB, 'Horizontal gene')}
-          <span>×</span>
-          {select(j, i, chooseB, chooseA, 'Vertical gene')}
-          {genes.length === 3 && (
-            <button className={'tiny ' + (three ? 'active' : '')} onClick={() => toggle(!three)}>
-              3D
-            </button>
-          )}
-        </div>
-      </div>
+    <div ref={ref}>
       <svg
         className="data-plot"
         viewBox={`0 0 ${w} ${h}`}
@@ -450,7 +467,7 @@ export function Phase({
           const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(
             ev.currentTarget.getScreenCTM()!.inverse()
           )
-          if (z === -1 && p.x >= left && p.y <= h - 43 && p.y >= 9 && p.x <= w - 18)
+          if (p.x >= left && p.y <= h - 43 && p.y >= 9 && p.x <= w - 18)
             setInitial(i, j, +x.invert(p.x).toPrecision(4), +y.invert(p.y).toPrecision(4))
         }}
       >
@@ -467,19 +484,10 @@ export function Phase({
             <path d="M0 0L10 5 0 10Z" fill="var(--blue)" />
           </marker>
         </defs>
-        <Axes
-          compact
-          x={x}
-          y={y}
-          xlabel={z === -1 ? genes[i].name : 'Rotated axis 1'}
-          ylabel={z === -1 ? genes[j].name : 'Rotated axis 2'}
-        />
+        <Axes compact x={x} y={y} xlabel={genes[i].name} ylabel={genes[j].name} />
         {field && <Field e={e} x={x} y={y} i={i} j={j} />}
         {runs.traces.map((tr, k) => {
-          const pts = tr.values.slice(0, frame + 1).map((v) => {
-            const [a, b] = project(v)
-            return [x(a), y(b)]
-          })
+          const pts = tr.values.slice(0, frame + 1).map((v) => [x(v[i]), y(v[j])])
           const mid = Math.floor(pts.length * 0.38)
           return (
             <g key={k} opacity={k === run ? 1 : 0.35}>
@@ -527,29 +535,14 @@ export function Phase({
             </circle>
           ))}
       </svg>
-      {z !== -1 ? (
-        <label>
-          Rotate projection
-          <input
-            type="range"
-            aria-label="Azimuth"
-            min={0}
-            max={6.28}
-            step={0.01}
-            value={angle}
-            onChange={(ev) => rotate(+ev.target.value)}
-          />
-        </label>
-      ) : (
-        <p className="hint">
-          {field
-            ? 'Contours of flow speed (log) · dashed nullclines · filled roots are stable. '
-            : genes.length > 2
-              ? '2D projection. '
-              : ''}
-          Click to set initial levels.
-        </p>
-      )}
+      <p className="hint">
+        {field
+          ? 'Contours of flow speed (log) · dashed nullclines · filled roots are stable. '
+          : genes.length > 2
+            ? '2D projection. '
+            : ''}
+        Click to set initial levels.
+      </p>
     </div>
   )
 }

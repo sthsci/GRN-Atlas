@@ -77,6 +77,8 @@ function App() {
     [pin, pinTo] = useState(fresh)
   const [sel, select] = useState<Selection>(first(e)),
     [focus, hover] = useState<string>()
+  const [spatial, setSpatial] = useState(false)
+  const phaseMode = { spatial, setSpatial }
   const [dark, night] = useState(false),
     [clean, publish] = useState(false)
   const [results, receive] = useState<{ model: Experiment; data: Runs } | null>(null)
@@ -117,7 +119,7 @@ function App() {
     open(null)
     if (p === 'Explore') remember(e)
     if (p === 'Phase diagram' && page !== p) mapCircuit(e)
-    if (p !== 'Phase diagram' && location.hash === '#phase')
+    if (p !== 'Phase diagram' && ['#phase', '#phase-3d'].includes(location.hash))
       window.history.replaceState(null, '', location.pathname + location.search)
     window.scrollTo(0, 0)
   }
@@ -160,7 +162,10 @@ function App() {
   }
   useEffect(() => {
     const openHash = () => {
-      if (location.hash === '#phase') navigate('Phase diagram')
+      if (['#phase', '#phase-3d'].includes(location.hash)) {
+        setSpatial(location.hash === '#phase-3d')
+        navigate('Phase diagram')
+      }
       if (location.hash.startsWith('#model='))
         fromShare(location.hash)
           .then((next) => replace(next.e, next.count))
@@ -464,6 +469,8 @@ function App() {
                     <div className="bottomPlot">
                       {net.genes.length > 1 && (
                         <Phase
+                          mode={phaseMode}
+                          scrub={jump}
                           key={net.genes.length}
                           e={e}
                           runs={runs}
@@ -599,6 +606,7 @@ function App() {
                 <Diagram
                   key={JSON.stringify(diagram)}
                   experiment={diagram}
+                  mode={phaseMode}
                   load={replace}
                   choose={() => open('Example circuits')}
                 />
