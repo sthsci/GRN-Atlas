@@ -87,6 +87,14 @@ test('filters the catalog, switches examples, and copies complete runnable code'
   await filter.fill('cooperative_pair')
   await expect(page.locator('.api-category .api-row')).toHaveCount(1)
   await expect(page.locator('.api-category .api-row')).toContainText('cooperative_pair()')
+  await page
+    .getByRole('navigation', { name: 'API topics' })
+    .getByRole('link', { name: /Networks & experiments/ })
+    .click()
+  await expect(filter).toHaveValue('')
+  await expect(
+    page.getByRole('heading', { name: 'Networks & experiments', exact: true }),
+  ).toBeInViewport()
   await filter.fill('missing-function-123')
   await expect(
     page.getByRole('heading', { name: 'No entries match “missing-function-123”' }),

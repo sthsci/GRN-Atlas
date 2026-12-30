@@ -30,6 +30,7 @@ import {
   topLevel,
   type Entry,
 } from './reference'
+import { CircuitIllustration } from './CircuitIllustration'
 
 type Route = { page: string; symbol: string | null }
 type TocItem = { id: string; label: string }
@@ -327,28 +328,52 @@ function Overview() {
   const filtered = filter.trim() ? topLevel.filter((e) => matching.has(e.id)) : topLevel
   return (
     <>
-      <div className="page-eyebrow">GRN ATLAS · PYTHON</div>
-      <h1>Python API reference</h1>
-      <p className="lead">
-        From regulatory circuits to reproducible experiments.
-        <br className="wide-break" /> Build, simulate, and explore gene regulatory dynamics in
-        Python.
-      </p>
-      <div className="intro-links">
-        <a href="?page=installation">
-          <ArrowDown size={14} />
-          Installation
-        </a>
-        <a href="?page=quickstart">
-          <BookOpen size={14} />
-          Quick start
-        </a>
-        <span>Version {reference.version}</span>
+      <div className="reference-intro">
+        <div className="reference-intro-copy">
+          <div className="page-eyebrow">
+            GRN Atlas <span>/</span> Python {reference.version}
+          </div>
+          <h1>Python API reference</h1>
+          <p className="lead">
+            Build gene regulatory networks, simulate their dynamics, and turn your results into
+            reproducible experiments.
+          </p>
+          <div className="intro-links">
+            <a className="install-link" href="?page=installation">
+              <ArrowDown size={16} /> Installation
+            </a>
+            <a href="?page=quickstart">
+              Quick start <ArrowRight size={16} />
+            </a>
+          </div>
+        </div>
+        <CircuitIllustration />
       </div>
-      <Flow />
+      <section className="topic-directory" aria-labelledby="browse-topics-title">
+        <SectionTitle id="browse-topics">Browse by topic</SectionTitle>
+        <nav className="topic-links" aria-label="API topics">
+          {reference.groups.map((group) => (
+            <a
+              href={`#${group.id}`}
+              key={group.id}
+              onClick={() => {
+                setFilter('')
+                requestAnimationFrame(() => document.getElementById(group.id)?.scrollIntoView())
+              }}
+            >
+              <span>
+                <strong>{group.title}</strong>
+                <code>{group.module}</code>
+              </span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+      </section>
       <SectionTitle id="quick-example">A first experiment</SectionTitle>
       <p>Start with a known circuit, build your own network, or work visually in Jupyter.</p>
       <QuickExample />
+      <Flow />
       <div className="catalog-heading">
         <div>
           <SectionTitle id="api-index">Explore the API</SectionTitle>
@@ -1034,7 +1059,7 @@ function SearchDialog({ close, navigate }: { close: () => void; navigate: (url: 
 
 function Sidebar({ route, mobile, close }: { route: Route; mobile: boolean; close: () => void }) {
   const activeEntry = route.symbol ? byId.get(route.symbol) : undefined
-  const [open, setOpen] = useState<Set<string>>(new Set(['core']))
+  const [open, setOpen] = useState<Set<string>>(new Set())
   const navRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (activeEntry) setOpen((previous) => new Set([...previous, activeEntry.group]))
@@ -1078,7 +1103,7 @@ function Sidebar({ route, mobile, close }: { route: Route; mobile: boolean; clos
         </button>
       </div>
       <div className="sidebar-intro">
-        <span className="sidebar-kicker">THE PYTHON PACKAGE</span>
+        <span className="sidebar-kicker">Documentation</span>
         <a className="sidebar-overview" href="?page=reference">
           <BookOpen size={17} />
           <span>
@@ -1087,7 +1112,7 @@ function Sidebar({ route, mobile, close }: { route: Route; mobile: boolean; clos
         </a>
       </div>
       <nav aria-label="Documentation">
-        <div className="nav-label">GETTING STARTED</div>
+        <div className="nav-label">Getting started</div>
         {['installation', 'quickstart', 'examples'].map((page) => (
           <a
             key={page}
@@ -1098,7 +1123,7 @@ function Sidebar({ route, mobile, close }: { route: Route; mobile: boolean; clos
             {guideNames[page]}
           </a>
         ))}
-        <div className="nav-label reference-label">REFERENCE</div>
+        <div className="nav-label reference-label">Python API</div>
         <a
           className="side-link index-link"
           href="?page=reference"
@@ -1187,7 +1212,7 @@ function OnThisPage({ items, routeKey }: { items: TocItem[]; routeKey: string })
   }, [routeKey, items.map((i) => i.id).join('|')])
   return (
     <aside className="toc">
-      <div className="toc-heading">ON THIS PAGE</div>
+      <div className="toc-heading">On this page</div>
       <nav aria-label="On this page">
         {items.map((item) => (
           <a
@@ -1254,6 +1279,7 @@ export function App() {
     : route.symbol
       ? []
       : guideToc[route.page] || [
+          { id: 'browse-topics', label: 'Browse by topic' },
           { id: 'quick-example', label: 'A first experiment' },
           { id: 'api-index', label: 'Explore the API' },
           ...reference.groups.map((group) => ({ id: group.id, label: group.title })),
