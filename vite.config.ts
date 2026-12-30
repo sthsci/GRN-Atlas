@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
+      input: { simulator: 'index.html', api: 'api/index.html' },
       output: {
         manualChunks(id) {
           if (id.includes('/node_modules/katex/')) return 'math'

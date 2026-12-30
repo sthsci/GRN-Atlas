@@ -446,7 +446,7 @@ function PhasePlane({ e, runs, frame, run, setInitial, i, j }: PhaseProps & { i:
     h = 268
   const genes = e.net.genes
   const uid = useId().replace(/\W/g, '')
-  const field = genes.length === 2 && e.signal.type === 'constant'
+  const field = genes.length === 2 && e.signal.type === 'constant' && !e.net.pythonOnly
   const max = (axis: number) =>
     high([
       ...runs.traces.flatMap((t) => t.values.map((v) => v[axis])),

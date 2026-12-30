@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:grn-atlas:1",
+  "title": "GRN Atlas browser experiment v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "net",
+    "signal",
+    "settings",
+    "seed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "grn-atlas/1"
+    },
+    "net": {
+      "type": "object",
+      "required": [
+        "name",
+        "kind",
+        "logic",
+        "genes",
+        "edges",
+        "params"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "hill",
+            "acdc",
+            "dual"
+          ]
+        },
+        "logic": {
+          "enum": [
+            "and",
+            "or",
+            "mean"
+          ]
+        },
+        "genes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "x",
+              "y",
+              "initial",
+              "rate",
+              "basal",
+              "decay"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "units": {
+                "type": "string"
+              },
+              "initial": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0
+              },
+              "basal": {
+                "type": "number",
+                "minimum": 0
+              },
+              "decay": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "sign",
+              "k",
+              "n"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "sign": {
+                "enum": [
+                  -1,
+                  1
+                ]
+              },
+              "k": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "n": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 1056
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "signal": {
+      "type": "object",
+      "required": [
+        "type",
+        "level",
+        "start",
+        "width",
+        "period",
+        "points"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "constant",
+            "step",
+            "pulse",
+            "periodic",
+            "increasing",
+            "decreasing",
+            "piecewise"
+          ]
+        },
+        "level": {
+          "type": "number",
+          "minimum": 0
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "period": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "number",
+                "minimum": 0
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "duration",
+        "dt",
+        "atol",
+        "rtol",
+        "maxStep"
+      ],
+      "properties": {
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "atol": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rtol": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxStep": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "starts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "version": {
+      "type": "string"
+    },
+    "solver": {
+      "type": "string"
+    },
+    "analysis": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

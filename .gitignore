@@ -18,6 +18,17 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .ruff_cache/
+*.egg-info/
+/python/build/
+/python/dist/
+/python/LICENSE
+/python/CITATION.cff
+/python/src/grnatlas/data/acdc.json
+/python/src/grnatlas/data/provenance.md
+/python/src/grnatlas/data/*-LICENSE.txt
+/python/src/grnatlas/data/CITATION.cff
+/python/src/grnatlas/data/*.schema.json
+/python/src/grnatlas/notebook/assets/
 
 # Generated simulations and local experiments
 /results/

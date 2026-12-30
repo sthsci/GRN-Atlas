@@ -22,6 +22,9 @@ export interface Network {
   logic: 'and' | 'or' | 'mean'
   kind: 'hill' | 'acdc' | 'dual'
   params: Record<string, number>
+  inputs?: string[]
+  pythonOnly?: boolean
+  reactionModel?: boolean
 }
 export interface Protocol {
   type: 'constant' | 'step' | 'pulse' | 'periodic' | 'increasing' | 'decreasing' | 'piecewise'

@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:grn-atlas:2",
+  "title": "GRN Atlas native forward experiment v2",
+  "type": "object",
+  "required": [
+    "schema",
+    "network",
+    "protocols",
+    "experiment",
+    "process"
+  ],
+  "properties": {
+    "schema": {
+      "const": "grn-atlas/2"
+    },
+    "network": {
+      "type": "object",
+      "required": [
+        "name",
+        "kind",
+        "logic",
+        "genes",
+        "edges",
+        "params"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "hill",
+            "acdc",
+            "dual",
+            "reactions"
+          ]
+        },
+        "logic": {
+          "enum": [
+            "and",
+            "or",
+            "mean"
+          ]
+        },
+        "genes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "x",
+              "y",
+              "initial",
+              "rate",
+              "basal",
+              "decay"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "units": {
+                "type": "string"
+              },
+              "initial": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0
+              },
+              "basal": {
+                "type": "number",
+                "minimum": 0
+              },
+              "decay": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "sign",
+              "k",
+              "n"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "sign": {
+                "enum": [
+                  -1,
+                  1
+                ]
+              },
+              "k": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "n": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "regulation": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "hill",
+                  "shifted_hill",
+                  "occupancy"
+                ]
+              }
+            }
+          }
+        },
+        "modules": {
+          "type": "object"
+        },
+        "input_units": {
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "time_unit": {"type": "string", "minLength": 1},
+        "connections": {
+          "type": "object"
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reactants",
+              "products",
+              "rate",
+              "convention"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "protocols": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "type",
+          "level",
+          "start",
+          "width",
+          "period",
+          "points"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "constant",
+              "step",
+              "pulse",
+              "periodic",
+              "increasing",
+              "decreasing",
+              "piecewise"
+            ]
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "period": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "points": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "required": [
+        "settings",
+        "seed",
+        "starts"
+      ],
+      "properties": {
+        "settings": {
+          "type": "object",
+          "required": [
+            "duration",
+            "dt",
+            "atol",
+            "rtol",
+            "max_step"
+          ],
+          "properties": {
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "dt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "atol": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rtol": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "method": {
+              "enum": [
+                "RK45",
+                "DOP853",
+                "Radau",
+                "BDF",
+                "LSODA"
+              ]
+            },
+            "max_evaluations": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "replicates": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "starts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "process": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ode",
+            "ssa",
+            "cle"
+          ]
+        },
+        "scale": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "initial_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_events": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

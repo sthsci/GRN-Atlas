@@ -132,8 +132,8 @@ export default function Portrait3D({ traces, genes, axes, frame, run, scrub }: P
     const close = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') expand(false)
     }
-    document.addEventListener('keydown', close)
-    return () => document.removeEventListener('keydown', close)
+    box.addEventListener('keydown', close)
+    return () => box.removeEventListener('keydown', close)
   }, [expanded])
   function reset() {
     controls.current?.reset()

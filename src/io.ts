@@ -10,7 +10,7 @@ export const config = (e: Experiment) => ({
 })
 export function parseExperiment(json: string): Experiment {
   const data = JSON.parse(json)
-  if (data.schema && data.schema !== 'grn-atlas/1') throw Error('Unsupported experiment format.')
+  if (data.schema && data.schema !== 'grn-atlas/1') throw Error('This experiment requires the Python package. Its mechanisms or process are not supported by this browser runtime.')
   const e: Experiment = data.net ? data : experiment(data)
   const { net: n, settings: p, signal: s } = e
   const check = (ok: unknown, item: string) => {
@@ -179,7 +179,7 @@ function appendKey(root: SVGSVGElement, width: number, height: number, ink: stri
   }
   return labels.size ? y + 12 : height
 }
-export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: Experiment, count = 1) {
+export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: Experiment, count = 1, snapshot?: unknown) {
   const root = source.cloneNode(true) as SVGSVGElement
   const box = source.viewBox.baseVal
   const width = box.width
@@ -208,7 +208,7 @@ export async function figure(source: SVGSVGElement, kind: 'svg' | 'png', meta: E
   root.setAttribute('width', String(width))
   root.setAttribute('height', String(height))
   root.setAttribute('viewBox', [box.x, box.y, width, height].join(' '))
-  description.textContent = JSON.stringify({ ...config(meta), starts: initialStates(meta, count) })
+  description.textContent = JSON.stringify(snapshot ?? { ...config(meta), starts: initialStates(meta, count) })
   root.prepend(description)
   const xml = new XMLSerializer().serializeToString(root)
   if (kind === 'svg') return download('grn-atlas.svg', xml, 'image/svg+xml')

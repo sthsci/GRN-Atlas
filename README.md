@@ -1,6 +1,10 @@
 # GRN Atlas
 
-GRN Atlas is a browser application for exploring the dynamics of gene regulatory networks. Draw a circuit, inspect its equations and follow gene expression as you change the parameters or the input signal. Simulations run in the browser without a backend.
+GRN Atlas explores the dynamics of gene regulatory networks in a browser or Python. Draw a circuit, inspect its equations and follow gene expression as you change the parameters or the input signal.
+
+**[Open the web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[Use Python and Jupyter](docs/python/README.md)**
+
+The static website runs its own numerical engine. The local `grnatlas` package adds a Jupyter editor, general promoter mechanisms, coupled networks, deterministic and stochastic simulation, and reproducible exports. See the [validation record and current boundaries](docs/python/implementation-status.md).
 
 [Open the phase diagram](https://sthsci.github.io/GRN-Atlas/#phase) and drag the pin to change two parameters together. Watch the oscillations grow or die away in the time series. Select a colour in the legend to jump to an example.
 
@@ -10,6 +14,23 @@ GRN Atlas is a browser application for exploring the dynamics of gene regulatory
 
 ## Run locally
 
+For Python and Jupyter, use Python 3.11–3.13 and build the bundled editor once from this checkout:
+
+```sh
+npm ci
+npm run build:widget
+python -m pip install './python[notebook,sbml]' jupyterlab
+python -m jupyterlab python/examples/00_draw_a_circuit.ipynb
+```
+
+Or install the local wheel described in the [Python guide](docs/python/README.md); wheel installation needs no Node.js. In a notebook:
+
+```python
+import grnatlas as ga
+editor = ga.editor()
+editor
+```
+
 Use Node.js 24 and npm. From the repository root, run
 
 ```sh
@@ -18,6 +39,8 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. The simulator starts with a three-gene repressilator. This repository is under private development. The [GitHub Pages workflow](docs/publishing.md) requires a manual deployment.
+
+The **API** link in the simulator opens the Python documentation at `/api/`: a searchable reference, installation guide, worked examples, and source-backed signatures for the public API. Both the simulator and the documentation are included in `npm run build`; no documentation server is required.
 
 ## Try a circuit
 

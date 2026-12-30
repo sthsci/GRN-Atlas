@@ -1,0 +1,1076 @@
+[
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Repressilator",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 51,
+          "initial": 2,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 242,
+          "y": 208,
+          "initial": 0.2,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "x": 58,
+          "y": 208,
+          "initial": 0.1,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "y",
+          "sign": -1,
+          "k": 1,
+          "n": 3
+        },
+        {
+          "from": "y",
+          "to": "z",
+          "sign": -1,
+          "k": 1,
+          "n": 3
+        },
+        {
+          "from": "z",
+          "to": "x",
+          "sign": -1,
+          "k": 1,
+          "n": 3
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 45,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        2,
+        0.2,
+        0.1
+      ],
+      [
+        2.22554265987128,
+        3.7566019711084664,
+        0.2566390484571457
+      ],
+      [
+        4.472812858875841,
+        1.184600037522614,
+        8.738137057516724
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Toggle switch",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 70,
+          "y": 130,
+          "initial": 2,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 230,
+          "y": 130,
+          "initial": 0.2,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "y",
+          "sign": -1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "y",
+          "to": "x",
+          "sign": -1,
+          "k": 1,
+          "n": 2
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        2,
+        0.2
+      ],
+      [
+        5.772811982315034,
+        2.22554265987128
+      ],
+      [
+        3.7566019711084664,
+        0.2566390484571457
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Constitutive expression",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 138,
+          "initial": 0,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0
+      ],
+      [
+        0.8812504541128874
+      ],
+      [
+        5.772811982315034
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Positive autoregulation",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 138,
+          "initial": 0.05,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "x",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0.05
+      ],
+      [
+        0.8812504541128874
+      ],
+      [
+        5.772811982315034
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Negative autoregulation",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 138,
+          "initial": 0,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "x",
+          "sign": -1,
+          "k": 1,
+          "n": 2
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0
+      ],
+      [
+        0.8812504541128874
+      ],
+      [
+        5.772811982315034
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Mutual activation",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 70,
+          "y": 130,
+          "initial": 0.05,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 230,
+          "y": 130,
+          "initial": 0.05,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "y",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "y",
+          "to": "x",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0.05,
+        0.05
+      ],
+      [
+        5.772811982315034,
+        2.22554265987128
+      ],
+      [
+        3.7566019711084664,
+        0.2566390484571457
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Coherent feed-forward loop",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 106,
+          "initial": 0,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 57,
+          "y": 208,
+          "initial": 0,
+          "rate": 1,
+          "basal": 0,
+          "decay": 0.4
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "x": 243,
+          "y": 208,
+          "initial": 0,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "S",
+          "to": "x",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "x",
+          "to": "y",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "x",
+          "to": "z",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "y",
+          "to": "z",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "pulse",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        2.22554265987128,
+        0.9391504927771166,
+        0.2566390484571457
+      ],
+      [
+        4.472812858875841,
+        0.2961500093806535,
+        8.738137057516724
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Incoherent feed-forward loop",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 106,
+          "initial": 0,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 57,
+          "y": 208,
+          "initial": 0,
+          "rate": 1,
+          "basal": 0,
+          "decay": 0.4
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "x": 243,
+          "y": 208,
+          "initial": 0,
+          "rate": 10,
+          "basal": 0,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "S",
+          "to": "x",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "x",
+          "to": "y",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "x",
+          "to": "z",
+          "sign": 1,
+          "k": 1,
+          "n": 2
+        },
+        {
+          "from": "y",
+          "to": "z",
+          "sign": -1,
+          "k": 1,
+          "n": 2
+        }
+      ],
+      "params": {}
+    },
+    "signal": {
+      "type": "pulse",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        2.22554265987128,
+        0.9391504927771166,
+        0.2566390484571457
+      ],
+      [
+        4.472812858875841,
+        0.2961500093806535,
+        8.738137057516724
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "AC\u2013DC \u00b7 HHHH",
+      "kind": "acdc",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 106,
+          "initial": 0,
+          "basal": 0,
+          "rate": 1,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 65,
+          "y": 211,
+          "initial": 0,
+          "basal": 0,
+          "rate": 1,
+          "decay": 1
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "x": 235,
+          "y": 211,
+          "initial": 0,
+          "basal": 0,
+          "rate": 1,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "S",
+          "to": "x",
+          "sign": 1,
+          "k": 1.8125969004008902e-07,
+          "n": 1
+        },
+        {
+          "from": "x",
+          "to": "y",
+          "sign": -1,
+          "k": 6813.327501327443,
+          "n": 3
+        },
+        {
+          "from": "y",
+          "to": "z",
+          "sign": -1,
+          "k": 1115.1295207072537,
+          "n": 3
+        },
+        {
+          "from": "z",
+          "to": "x",
+          "sign": -1,
+          "k": 4.163217304122669,
+          "n": 3
+        },
+        {
+          "from": "x",
+          "to": "z",
+          "sign": -1,
+          "k": 77.28560535972,
+          "n": 3
+        }
+      ],
+      "params": {
+        "log_delta_Y_tilde": 0,
+        "log_delta_Z_tilde": 0,
+        "log_K_X_P": -3.997890838,
+        "log_K_X_S": -6.741698767,
+        "log_K_X_Z": 0.61942908,
+        "log_K_Y_P": 1.951640471,
+        "log_K_Y_X": 3.833359265,
+        "log_K_Z_P": 1.401961081,
+        "log_K_Z_Y": 3.047325313,
+        "log_K_Z_X": 1.888098613,
+        "log_c_X_PS": 10.20001917
+      }
+    },
+    "signal": {
+      "type": "constant",
+      "level": 0.1,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 200,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-11,
+      "rtol": 1e-08
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0.22255426598712802,
+        0.37566019711084664,
+        0.02566390484571457
+      ],
+      [
+        0.4472812858875841,
+        0.1184600037522614,
+        0.8738137057516724
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "AC\u2013DC \u00b7 Two inducers",
+      "kind": "dual",
+      "logic": "and",
+      "genes": [
+        {
+          "id": "x",
+          "name": "X",
+          "x": 150,
+          "y": 106,
+          "initial": 0,
+          "basal": 0,
+          "rate": 1,
+          "decay": 1
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "x": 65,
+          "y": 211,
+          "initial": 0,
+          "basal": 0,
+          "rate": 1,
+          "decay": 1
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "x": 235,
+          "y": 211,
+          "initial": 0,
+          "basal": 0,
+          "rate": 1,
+          "decay": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "S",
+          "to": "x",
+          "sign": 1,
+          "k": 2.2886467006500783e-05,
+          "n": 1
+        },
+        {
+          "from": "S",
+          "to": "y",
+          "sign": 1,
+          "k": 11697.7889447767,
+          "n": 1
+        },
+        {
+          "from": "x",
+          "to": "y",
+          "sign": -1,
+          "k": 26509298.713323597,
+          "n": 3
+        },
+        {
+          "from": "y",
+          "to": "z",
+          "sign": -1,
+          "k": 319015324.2176403,
+          "n": 3
+        },
+        {
+          "from": "z",
+          "to": "x",
+          "sign": -1,
+          "k": 9.278031595220458,
+          "n": 3
+        },
+        {
+          "from": "x",
+          "to": "z",
+          "sign": -1,
+          "k": 493.1725741087221,
+          "n": 3
+        }
+      ],
+      "params": {
+        "log_delta_Y_tilde": 0,
+        "log_delta_Z_tilde": 0,
+        "log_K_X_P": -4.626031518788418,
+        "log_K_X_S": -4.640421244372424,
+        "log_K_X_Z": 0.9674558471228718,
+        "log_K_Y_P": 0.1508286520679185,
+        "log_K_Y_S": 4.068103781419017,
+        "log_K_Y_X": 7.423398238900114,
+        "log_K_Z_P": 2.052516677804421,
+        "log_K_Z_Y": 8.50381154532462,
+        "log_K_Z_X": 2.6929989169820336,
+        "log_c_X_PS": 5.831387188369937,
+        "log_c_Y_PS": 5.236440962722548
+      }
+    },
+    "signal": {
+      "type": "constant",
+      "level": 100,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 200,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-11,
+      "rtol": 1e-08
+    },
+    "seed": 42,
+    "starts": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0.22255426598712802,
+        0.37566019711084664,
+        0.02566390484571457
+      ],
+      [
+        0.4472812858875841,
+        0.1184600037522614,
+        0.8738137057516724
+      ]
+    ]
+  },
+  {
+    "schema": "grn-atlas/1",
+    "version": "0.1.0",
+    "solver": "Dormand\u2013Prince 5(4)",
+    "net": {
+      "name": "Blank network",
+      "kind": "hill",
+      "logic": "and",
+      "genes": [],
+      "edges": [],
+      "params": {}
+    },
+    "signal": {
+      "type": "constant",
+      "level": 2,
+      "start": 5,
+      "width": 15,
+      "period": 25,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    "settings": {
+      "duration": 60,
+      "dt": 0.05,
+      "maxStep": 0.25,
+      "atol": 1e-09,
+      "rtol": 1e-06
+    },
+    "seed": 42,
+    "starts": [
+      [],
+      [],
+      []
+    ]
+  }
+]

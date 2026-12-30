@@ -339,6 +339,24 @@ button.circuitName:hover,
   padding: 7px 10px;
   margin-right: 8px;
 }
+.apiDocsLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px 8px;
+  color: var(--blue);
+  border-radius: 4px;
+  font-size: 12px;
+  text-decoration: none;
+}
+.apiDocsLink:hover { background: var(--soft); }
+@media (max-width: 1150px) {
+  .apiDocsLink span { display: none; }
+  .apiDocsLink { padding: 5px; }
+}
 .top {
   padding: 24px 0 20px;
   gap: 28px;

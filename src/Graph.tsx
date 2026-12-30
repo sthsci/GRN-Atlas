@@ -12,6 +12,7 @@ interface GraphProps {
   onEdge?: (index: number) => void
   onMove?: (id: string, p: Point) => void
   onHover?: (id?: string) => void
+  onConnect?: (from: string, to: string) => void
 }
 function route(a: Point, b: Point, r: number, bend: number, loop: boolean) {
   if (loop) {
@@ -41,13 +42,16 @@ export function Graph({
   onEdge,
   onMove,
   onHover,
+  onConnect,
 }: GraphProps) {
   const id = useId().replace(/\W/g, '')
   const drag = useRef<{ id: string; x: number; y: number } | null>(null)
   const [moving, move] = useState<(Point & { id: string }) | null>(null)
+  const connecting = useRef<string | null>(null)
+  const [connection, setConnection] = useState<Point | null>(null)
   const nodes = net.genes.map((g) => (moving?.id === g.id ? { ...g, ...moving } : g))
-  if (net.edges.some((e) => e.from === 'S'))
-    nodes.push({ id: 'S', x: 150, y: 30, name: 'S', initial: 0, basal: 0, rate: 0, decay: 0 })
+  const inputs = [...new Set(net.edges.filter(e => !net.genes.some(g => g.id === e.from)).map(e => e.from))]
+  inputs.forEach((id, i) => nodes.push({ id, x: 150 + 50 * (i - (inputs.length-1)/2), y: 30, name: id, initial: 0, basal: 0, rate: 0, decay: 0 }))
   const r = Math.min(30, Math.max(11, 104 / nodes.length))
   const ink = (g: Point & { id: string }, i: number) => (g.id === 'S' ? 'var(--ochre)' : colour(i))
   const action = (fn: () => void) => (ev: React.KeyboardEvent) => {
@@ -62,6 +66,19 @@ export function Graph({
       viewBox="0 0 300 260"
       aria-label={net.name + ' network'}
       role={onGene ? 'group' : 'img'}
+      onPointerMove={ev => {
+        if (!connecting.current) return
+        const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ev.currentTarget.getScreenCTM()!.inverse())
+        setConnection({x:p.x,y:p.y})
+      }}
+      onPointerUp={ev => {
+        if (!connecting.current) return
+        const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ev.currentTarget.getScreenCTM()!.inverse())
+        const target = nodes.find(g => !inputs.includes(g.id) && Math.hypot(g.x-p.x,g.y-p.y) < r+12)
+        if (target) onConnect?.(connecting.current, target.id)
+        connecting.current = null; setConnection(null)
+      }}
+      onPointerCancel={() => {connecting.current = null; setConnection(null)}}
     >
       <defs>
         {['var(--ink)', 'var(--blue)'].map((c, i) => (
@@ -103,6 +120,7 @@ export function Graph({
           />
         ))}
       </g>
+      {connection && connecting.current && <path d={`M ${nodes.find(g=>g.id===connecting.current)!.x} ${nodes.find(g=>g.id===connecting.current)!.y} L ${connection.x} ${connection.y}`} stroke="var(--blue)" strokeDasharray="4 3" fill="none" pointerEvents="none" />}
       {net.edges.map((edge, i) => {
         const a = nodes.find((g) => g.id === edge.from)!,
           b = nodes.find((g) => g.id === edge.to)!
@@ -151,7 +169,7 @@ export function Graph({
             onPointerEnter={() => onHover?.(g.id)}
             onPointerLeave={() => onHover?.()}
             onPointerDown={(ev) => {
-              if (!onMove || g.id === 'S') return
+              if (!onMove || inputs.includes(g.id)) return
               const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(
                 ev.currentTarget.getScreenCTM()!.inverse()
               )
@@ -181,6 +199,10 @@ export function Graph({
           >
             {picked && <path d={cutPaper(i, r + 5)} fill="none" stroke={c} strokeWidth="1.4" />}
             <path className="cut" d={cutPaper(i, r)} fill={c} />
+            {onConnect && <circle cx={r+3} cy={0} r={6} fill="var(--paper)" stroke={c} strokeWidth={2}
+              aria-label={'Drag connection from '+g.name}
+              onPointerDown={ev => { ev.stopPropagation(); connecting.current=g.id; ev.currentTarget.setPointerCapture(ev.pointerId) }}
+              onClick={ev=>ev.stopPropagation()} />}
             <text
               fill="var(--paper)"
               textAnchor="middle"

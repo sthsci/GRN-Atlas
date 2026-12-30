@@ -43,6 +43,7 @@ import {
   type Saved,
 } from './io'
 import { NetworkPanel, Parameters, Signal, Solver, type Edit, type Selection } from './Editor'
+import { pythonScript, pythonReplay } from './python'
 import { Icon, Mark, Modal } from './ui'
 import { Gallery } from './Gallery'
 import { Strata, layerTone, tone } from './ink'
@@ -70,6 +71,7 @@ const first = (e: Experiment) => ({ gene: e.net.genes[0]?.id ?? '' })
 const err = (ex: unknown) => (ex instanceof Error ? ex.message : String(ex))
 const filename = (e: Experiment) => e.net.name.replace(/[^\w-]+/g, '-')
 function App() {
+  const [unsupported, retainUnsupported] = useState('')
   const [page, changePage] = useState<Page>('Simulator'),
     [dialog, open] = useState<Dialog>(null)
   const [e, set] = useState(fresh),
@@ -306,6 +308,10 @@ function App() {
             ))}
           </nav>
           <div className="tools global">
+            <a className="apiDocsLink" href="./api/" aria-label="Python API documentation" title="Python API documentation">
+              <BookOpen size={17} />
+              <span>API</span>
+            </a>
             <button className="openBtn" aria-label="Experiments" onClick={showLibrary}>
               <FolderOpen />
               <span>Experiments</span>
@@ -696,6 +702,10 @@ function App() {
                       try {
                         if (f.size > 2e6) throw Error('Select a JSON file under 2 MB.')
                         const raw = await f.text()
+                        if (JSON.parse(raw).schema === 'grn-atlas/2') {
+                          retainUnsupported(raw)
+                          return
+                        }
                         const parsed = parseExperiment(raw)
                         const starts = JSON.parse(raw).starts
                         replace(parsed, Array.isArray(starts) ? clamp(starts.length, 1, 24) : 1)
@@ -707,6 +717,11 @@ function App() {
                   />
                 </label>
               </div>
+              {unsupported && <div role="alert">
+                <p>This v2 experiment requires Python. The complete file is retained below.</p>
+                <button onClick={() => download('experiment.json', unsupported, 'application/json')}>Keep original JSON</button>
+                <button onClick={() => download('experiment.py', pythonReplay(unsupported), 'text/x-python')}>Export Python replay</button>
+              </div>}
               <h3 className="block">Saved on this device</h3>
               {!records.length && <p>Use Save to keep a copy of a circuit here.</p>}
               {records.map((r) => (
@@ -724,6 +739,9 @@ function App() {
           )}
           {dialog === 'Export' && (
             <div className="exports">
+              <button onClick={() => download(filename(e) + '.py', pythonScript(e, count), 'text/x-python')}>
+                Python script
+              </button>
               <button
                 onClick={() =>
                   download(

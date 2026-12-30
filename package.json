@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "preview": "vite preview",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "build:widget": "vite build --config vite.widget.config.ts",
+    "test:widget": "node tests/widget/run.mjs"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "5.3.1",

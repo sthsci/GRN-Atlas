@@ -1,0 +1,32 @@
+:host { display:block; width:100%; color-scheme:light; }
+.atlas-widget { min-height:0; font:14px/1.45 'Schibsted Grotesk Variable',sans-serif; border:1px solid var(--line); padding:18px; border-radius:6px; container-type:inline-size; }
+.widget-head { display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:2px solid var(--ink); padding-bottom:14px; }
+.widget-head strong { font-size:18px; letter-spacing:.09em; }
+.widget-head span { margin-left:18px; font-size:13px; color:var(--muted); }
+.widget-toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:16px 0; }
+.widget-tabs { display:flex; gap:8px; flex-wrap:wrap; padding-bottom:8px; }
+.widget-tabs [aria-pressed=true] { color:var(--paper); background:var(--blue); }
+.widget-status { color:var(--muted); padding:5px 0 12px; font-size:12px; }
+.widget-error { padding:12px; border-left:4px solid var(--red); margin:8px 0; }
+.widget-error button { margin-left:12px; }
+.atlas-widget fieldset { border:0; margin:0; padding:0; min-width:0; }
+.widget-editor { display:grid; grid-template-columns:minmax(240px,1fr) minmax(260px,1fr); gap:18px; }
+.atlas-widget .panel { min-width:0; width:auto; }
+.atlas-widget .network { max-height:360px; }
+.atlas-widget .tools { flex-wrap:wrap; }
+.widget-export textarea { width:100%; margin-top:12px; font:12px/1.6 ui-monospace,monospace; }
+.widget-equations, .atlas-widget details pre { overflow:auto; max-height:280px; font:12px/1.6 ui-monospace,monospace; }
+.widget-tabs button { padding:7px 12px; }
+.widget-plots { border-top:1px solid var(--line); padding-top:18px; margin-top:22px; }
+.widget-scrub { display:flex; align-items:center; gap:14px; }
+.widget-scrub input { flex:1; }
+.atlas-widget .phase { min-width:0; }
+@container (max-width:600px) { .widget-editor { grid-template-columns:1fr; } .widget-head { flex-wrap:wrap; } .widget-head span { display:none; } .widget-toolbar input { width:100%; } }
+@media (prefers-reduced-motion:reduce) { .atlas-widget * { transition:none!important; animation:none!important; } }
+.atlas-widget .widget-study-map { display:grid; gap:6px; margin:12px 0; }
+.atlas-widget .widget-study-map button { display:grid; gap:4px; min-width:0; white-space:normal; padding:8px; font-size:11px; }
+.atlas-widget .study-equilibrium { background:#e9f1e8; }
+.atlas-widget .study-oscillatory { background:#e6ecf8; }
+.atlas-widget .study-damped { background:#f6eadb; }
+.atlas-widget .study-unresolved { background:repeating-linear-gradient(45deg,#f4f0e9,#f4f0e9 6px,#e7e2d9 6px,#e7e2d9 8px); }
+.atlas-widget .study-failed { border:2px dashed #a44b3e; }

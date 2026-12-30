@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grnatlas"
+version = "0.1.0"
+description = "Reproducible forward simulation of gene regulatory networks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "GRN Atlas contributors"}]
+dependencies = ["numpy>=1.26", "scipy>=1.12"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8"]
+notebook = ["anywidget>=0.9", "traitlets>=5.14", "nbformat>=5.10", "matplotlib>=3.8"]
+sbml = ["python-libsbml>=5.20"]
+dev = ["pytest>=8", "build>=1.2", "ruff>=0.9", "twine>=5", "nbclient>=0.10", "jsonschema>=4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+grnatlas = ["py.typed", "data/*", "notebook/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: full numerical release checks", "notebook: optional notebook runtime", "sbml: optional SBML validation"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
