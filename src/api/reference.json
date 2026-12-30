@@ -36,7 +36,7 @@
       "id": "visualization",
       "title": "Plotting & Jupyter",
       "module": "grnatlas.plotting · notebook",
-      "description": "Inspect a network, plot its trajectories, or edit experiments in a live notebook."
+      "description": "Inspect a network, plot or animate its trajectories, or edit experiments in a live notebook."
     },
     {
       "id": "io",
@@ -2604,7 +2604,7 @@
       "source": {
         "path": "python/src/grnatlas/result.py",
         "line": 21,
-        "code": "class Result:\n    experiment: object\n    time: np.ndarray\n    values: np.ndarray\n    inputs: np.ndarray\n    metadata: dict = field(default_factory=dict)\n    warnings: tuple[str, ...] = ()\n    status: str = \"success\"\n    counts: np.ndarray | None = None\n    event_times: np.ndarray | None = None\n    event_counts: np.ndarray | None = None\n\n    def __post_init__(self):\n        for key in (\"time\", \"values\", \"inputs\", \"event_times\"):\n            value = getattr(self, key)\n            if value is not None:\n                object.__setattr__(self, key, readonly(value))\n        for key in (\"counts\", \"event_counts\"):\n            value = getattr(self, key)\n            if value is not None:\n                object.__setattr__(self, key, readonly(value, np.int64))\n\n    @property\n    def ids(self):\n        return self.experiment.model.ids\n\n    @property\n    def units(self):\n        return self.experiment.model.units\n\n    def series(self, state):\n        return self.values[:, self.experiment.model.resolve(state)]\n\n    def observe(self, mapping=None, **kwargs):\n        from .observations import observe\n\n        return observe(self, mapping, **kwargs)\n\n    @property\n    def plot(self):\n        from .plotting import ResultPlot\n\n        return ResultPlot(self)\n\n    def to_csv(self, path):\n        with Path(path).open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n            writer = csv.writer(f)\n            writer.writerow(\n                [\n                    \"run\",\n                    \"t\",\n                    *[\"signal\" if s == \"S\" else \"input.\" + s for s in self.experiment.model.inputs],\n                    *[\n                        (\"gene.\" + n if n in {\"run\", \"t\", \"signal\"} else n)\n                        for n in self.experiment.model.names\n                    ],\n                ]\n            )\n            for i, t in enumerate(self.time):\n                writer.writerow(\n                    [self.metadata.get(\"run_id\", 1), t, *self.inputs[i], *self.values[i]]\n                )\n\n    def to_npz(self, path):\n        import json\n\n        np.savez_compressed(\n            path,\n            time=self.time,\n            values=self.values,\n            inputs=self.inputs,\n            ids=self.ids,\n            metadata=json.dumps(self.metadata),\n            experiment=self.experiment.to_json(),\n        )"
+        "code": "class Result:\n    experiment: object\n    time: np.ndarray\n    values: np.ndarray\n    inputs: np.ndarray\n    metadata: dict = field(default_factory=dict)\n    warnings: tuple[str, ...] = ()\n    status: str = \"success\"\n    counts: np.ndarray | None = None\n    event_times: np.ndarray | None = None\n    event_counts: np.ndarray | None = None\n\n    def __post_init__(self):\n        for key in (\"time\", \"values\", \"inputs\", \"event_times\"):\n            value = getattr(self, key)\n            if value is not None:\n                object.__setattr__(self, key, readonly(value))\n        for key in (\"counts\", \"event_counts\"):\n            value = getattr(self, key)\n            if value is not None:\n                object.__setattr__(self, key, readonly(value, np.int64))\n\n    @property\n    def ids(self):\n        return self.experiment.model.ids\n\n    @property\n    def units(self):\n        return self.experiment.model.units\n\n    def series(self, state):\n        return self.values[:, self.experiment.model.resolve(state)]\n\n    def observe(self, mapping=None, **kwargs):\n        from .observations import observe\n\n        return observe(self, mapping, **kwargs)\n\n    @property\n    def plot(self):\n        from .plotting import ResultPlot\n\n        return ResultPlot(self)\n\n    @property\n    def animate(self):\n        \"\"\"Replay this result as time traces or 2D/3D phase trajectories.\"\"\"\n        from .plotting.animation import ResultAnimation\n\n        return ResultAnimation(self)\n\n    def to_csv(self, path):\n        with Path(path).open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n            writer = csv.writer(f)\n            writer.writerow(\n                [\n                    \"run\",\n                    \"t\",\n                    *[\"signal\" if s == \"S\" else \"input.\" + s for s in self.experiment.model.inputs],\n                    *[\n                        (\"gene.\" + n if n in {\"run\", \"t\", \"signal\"} else n)\n                        for n in self.experiment.model.names\n                    ],\n                ]\n            )\n            for i, t in enumerate(self.time):\n                writer.writerow(\n                    [self.metadata.get(\"run_id\", 1), t, *self.inputs[i], *self.values[i]]\n                )\n\n    def to_npz(self, path):\n        import json\n\n        np.savez_compressed(\n            path,\n            time=self.time,\n            values=self.values,\n            inputs=self.inputs,\n            ids=self.ids,\n            metadata=json.dumps(self.metadata),\n            experiment=self.experiment.to_json(),\n        )"
       }
     },
     {
@@ -2752,6 +2752,31 @@
       }
     },
     {
+      "id": "grnatlas.Result.animate",
+      "name": "animate",
+      "kind": "property",
+      "parent": "grnatlas.Result",
+      "group": "results",
+      "summary": "Access time-trace, 2D/3D phase, and synchronized animation factories.",
+      "description": "",
+      "signature": "grnatlas.Result.animate",
+      "parameters": [],
+      "returns": "ResultAnimation — lazy animation facade; rendering requires the plot extra.",
+      "notes": [],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [
+        "grnatlas.plotting.animation.ResultAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "Replay this result as time traces or 2D/3D phase trajectories.",
+      "source": {
+        "path": "python/src/grnatlas/result.py",
+        "line": 66,
+        "code": "def animate(self):\n        \"\"\"Replay this result as time traces or 2D/3D phase trajectories.\"\"\"\n        from .plotting.animation import ResultAnimation\n\n        return ResultAnimation(self)"
+      }
+    },
+    {
       "id": "grnatlas.Result.to_csv",
       "name": "to_csv",
       "kind": "method",
@@ -2778,7 +2803,7 @@
       "docstring": "",
       "source": {
         "path": "python/src/grnatlas/result.py",
-        "line": 65,
+        "line": 72,
         "code": "def to_csv(self, path):\n        with Path(path).open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n            writer = csv.writer(f)\n            writer.writerow(\n                [\n                    \"run\",\n                    \"t\",\n                    *[\"signal\" if s == \"S\" else \"input.\" + s for s in self.experiment.model.inputs],\n                    *[\n                        (\"gene.\" + n if n in {\"run\", \"t\", \"signal\"} else n)\n                        for n in self.experiment.model.names\n                    ],\n                ]\n            )\n            for i, t in enumerate(self.time):\n                writer.writerow(\n                    [self.metadata.get(\"run_id\", 1), t, *self.inputs[i], *self.values[i]]\n                )"
       }
     },
@@ -2809,7 +2834,7 @@
       "docstring": "",
       "source": {
         "path": "python/src/grnatlas/result.py",
-        "line": 84,
+        "line": 91,
         "code": "def to_npz(self, path):\n        import json\n\n        np.savez_compressed(\n            path,\n            time=self.time,\n            values=self.values,\n            inputs=self.inputs,\n            ids=self.ids,\n            metadata=json.dumps(self.metadata),\n            experiment=self.experiment.to_json(),\n        )"
       }
     },
@@ -2857,7 +2882,7 @@
       "docstring": "",
       "source": {
         "path": "python/src/grnatlas/result.py",
-        "line": 99,
+        "line": 106,
         "code": "class Ensemble:\n    runs: tuple[Result, ...]\n    failures: tuple[dict, ...] = ()\n\n    @property\n    def values(self):\n        require(bool(self.runs), \"ensemble\", \"no successful runs\")\n        require(\n            all(np.array_equal(r.time, self.runs[0].time) for r in self.runs),\n            \"ensemble\",\n            \"time grids are not aligned\",\n        )\n        return np.stack([r.values for r in self.runs])\n\n    def quantiles(self, probabilities=(0.05, 0.5, 0.95)):\n        require(\n            not self.failures, \"ensemble\", \"failed runs must be resolved before computing quantiles\"\n        )\n        return np.quantile(self.values, probabilities, axis=0)\n\n    def to_csv(self, path):\n        require(bool(self.runs), \"ensemble\", \"no successful runs\")\n        first = self.runs[0]\n        with Path(path).open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n            writer = csv.writer(f)\n            writer.writerow(\n                [\n                    \"run\",\n                    \"start_index\",\n                    \"replicate_index\",\n                    \"t\",\n                    *[\"input.\" + s for s in first.experiment.model.inputs],\n                    *first.ids,\n                ]\n            )\n            for result in self.runs:\n                for i, t in enumerate(result.time):\n                    m = result.metadata\n                    writer.writerow(\n                        [\n                            m[\"run_id\"],\n                            m[\"start_index\"],\n                            m[\"replicate_index\"],\n                            t,\n                            *result.inputs[i],\n                            *result.values[i],\n                        ]\n                    )"
       }
     },
@@ -2880,7 +2905,7 @@
       "docstring": "",
       "source": {
         "path": "python/src/grnatlas/result.py",
-        "line": 104,
+        "line": 111,
         "code": "def values(self):\n        require(bool(self.runs), \"ensemble\", \"no successful runs\")\n        require(\n            all(np.array_equal(r.time, self.runs[0].time) for r in self.runs),\n            \"ensemble\",\n            \"time grids are not aligned\",\n        )\n        return np.stack([r.values for r in self.runs])"
       }
     },
@@ -2913,7 +2938,7 @@
       "docstring": "",
       "source": {
         "path": "python/src/grnatlas/result.py",
-        "line": 113,
+        "line": 120,
         "code": "def quantiles(self, probabilities=(0.05, 0.5, 0.95)):\n        require(\n            not self.failures, \"ensemble\", \"failed runs must be resolved before computing quantiles\"\n        )\n        return np.quantile(self.values, probabilities, axis=0)"
       }
     },
@@ -2944,7 +2969,7 @@
       "docstring": "",
       "source": {
         "path": "python/src/grnatlas/result.py",
-        "line": 119,
+        "line": 126,
         "code": "def to_csv(self, path):\n        require(bool(self.runs), \"ensemble\", \"no successful runs\")\n        first = self.runs[0]\n        with Path(path).open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n            writer = csv.writer(f)\n            writer.writerow(\n                [\n                    \"run\",\n                    \"start_index\",\n                    \"replicate_index\",\n                    \"t\",\n                    *[\"input.\" + s for s in first.experiment.model.inputs],\n                    *first.ids,\n                ]\n            )\n            for result in self.runs:\n                for i, t in enumerate(result.time):\n                    m = result.metadata\n                    writer.writerow(\n                        [\n                            m[\"run_id\"],\n                            m[\"start_index\"],\n                            m[\"replicate_index\"],\n                            t,\n                            *result.inputs[i],\n                            *result.values[i],\n                        ]\n                    )"
       }
     },
@@ -3599,7 +3624,7 @@
       ],
       "returns": "ResultPlot — plotting methods bound to a single result.",
       "notes": [
-        "phase3d() creates a static Matplotlib projection. Use the Jupyter editor for the interactive 3D viewer."
+        "phase3d() creates a static Matplotlib projection. Use result.animate for animated replay/export, or the Jupyter editor for the interactive 3D viewer."
       ],
       "examples": [
         {
@@ -3610,6 +3635,7 @@
       "attributes": [],
       "seeAlso": [
         "grnatlas.Result.plot",
+        "grnatlas.Result.animate",
         "grnatlas.editor"
       ],
       "extra": "plot",
@@ -3994,6 +4020,500 @@
         "path": "python/src/grnatlas/_validation.py",
         "line": 18,
         "code": "class CancelledError(SimulationError):\n    \"\"\"The caller cancelled the run.\"\"\""
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.ResultAnimation",
+      "name": "ResultAnimation",
+      "kind": "class",
+      "parent": null,
+      "group": "visualization",
+      "summary": "Animated time traces and 2D/3D phase trajectories.",
+      "description": "Access through result.animate. Replay a completed simulation with a uniform model-time clock, moving markers, optional recent trails, and fixed axes. A dashboard synchronizes time traces and a phase view. Requires a source install from main with the plot extra. The 0.1.0 wheel does not include animation.",
+      "signature": "grnatlas.plotting.animation.ResultAnimation(result)",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "Result",
+          "description": "Completed single-run simulation record.",
+          "default": null,
+          "required": true
+        }
+      ],
+      "returns": "ResultAnimation — animation factories bound to a single result.",
+      "notes": [
+        "Playback does not stream the solver. Continuous states interpolate stored samples; paths retain original samples between frames. SSA requires run(retain_events=True) and uses right-continuous jumps.",
+        "The paper and dark styles default to STIXGeneral serif text and Computer Modern math, as in SciencePlots' no-latex typography. They do not change global Matplotlib settings. Choose an installed family such as 'Times New Roman', with font_size in points. An ordered fallback list selects the first installed font. Use style=None to inherit an external style such as SciencePlots.",
+        "Common font families automatically match math lettering. Set math_fontset explicitly to override it. Fonts persist when exporting after leaving a style context; omit all font options to preserve the caller's typography with style=None."
+      ],
+      "examples": [
+        {
+          "title": "Export a short oscillator replay",
+          "code": "import grnatlas as ga\n\nresult = ga.preset(\"repressilator\").run()\nmovie = result.animate.dashboard(\"X\", \"Y\", \"Z\", duration=1, fps=4, trail=2, font=\"STIXGeneral\", font_size=11)\nmovie.save(\"oscillator.gif\")\nmovie.close()"
+        }
+      ],
+      "attributes": [],
+      "seeAlso": [
+        "grnatlas.Result.animate",
+        "grnatlas.plotting.animation.TrajectoryAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "Animation factories bound to one completed result via result.animate.\n\nAll methods accept: fps=30, duration=8 (playback seconds), trail=None\n(all history, otherwise model-time units), time_range=None (full result),\nstyle='paper' ('dark' or None to inherit the caller's Matplotlib style),\nfont=None (STIXGeneral in built-in themes, inherited with style=None,\nor override with a font name/fallback list),\nfont_size=None (base size in points), math_fontset=None (automatic/inherited),\nfigsize=None (inches), dpi=120, title=None, repeat=True, context=True\n(faint full trajectory), elev=25 and azim=45 (fixed 3D view in degrees).\n\nPlayback uses uniformly spaced model times, including both endpoints.\nThe frame count is round(duration * fps), with a minimum of two frames.\nDuration is independent of the solver's sample spacing and model time.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 402,
+        "code": "class ResultAnimation:\n    \"\"\"Animation factories bound to one completed result via result.animate.\n\n    All methods accept: fps=30, duration=8 (playback seconds), trail=None\n    (all history, otherwise model-time units), time_range=None (full result),\n    style='paper' ('dark' or None to inherit the caller's Matplotlib style),\n    font=None (STIXGeneral in built-in themes, inherited with style=None,\n    or override with a font name/fallback list),\n    font_size=None (base size in points), math_fontset=None (automatic/inherited),\n    figsize=None (inches), dpi=120, title=None, repeat=True, context=True\n    (faint full trajectory), elev=25 and azim=45 (fixed 3D view in degrees).\n\n    Playback uses uniformly spaced model times, including both endpoints.\n    The frame count is round(duration * fps), with a minimum of two frames.\n    Duration is independent of the solver's sample spacing and model time.\n    \"\"\"\n\n    def __init__(self, result):\n        self.result = result\n\n    def timeseries(self, states=None, **kwargs):\n        \"\"\"Animate selected states against time; None selects every state.\n\n        Accepts the shared options documented on ResultAnimation.\n        \"\"\"\n        states = self.result.ids if states is None else states\n        if isinstance(states, str):\n            states = (states,)\n        return self._build(\"timeseries\", states, **kwargs)\n\n    def phase(self, x, y, **kwargs):\n        \"\"\"Animate a two-state phase plane, with state IDs or unique names.\"\"\"\n        return self._build(\"phase\", (x, y), **kwargs)\n\n    def phase3d(self, x, y, z, **kwargs):\n        \"\"\"Animate a three-state phase trajectory with a fixed camera.\"\"\"\n        return self._build(\"phase\", (x, y, z), **kwargs)\n\n    def dashboard(self, x, y, z=None, **kwargs):\n        \"\"\"Synchronize time traces and a 2D or 3D phase trajectory.\"\"\"\n        return self._build(\"dashboard\", (x, y) if z is None else (x, y, z), **kwargs)\n\n    def _build(\n        self,\n        kind,\n        states,\n        *,\n        fps=30,\n        duration=8,\n        trail=None,\n        time_range=None,\n        style=\"paper\",\n        font=None,\n        font_size=None,\n        math_fontset=None,\n        figsize=None,\n        dpi=120,\n        title=None,\n        repeat=True,\n        context=True,\n        elev=25,\n        azim=45,\n    ):\n        fps = integer(fps, \"animation.fps\", 1, 120)\n        duration = number(duration, \"animation.duration\", positive=True)\n        require(math.isfinite(duration * fps), \"animation.duration\", \"too many frames\")\n        count = max(2, round(duration * fps))\n        require(count <= 10_000, \"animation.duration\", \"limit playback to 10,000 frames\")\n        number(dpi, \"animation.dpi\", positive=True)\n        if trail is not None:\n            trail = number(trail, \"animation.trail\", positive=True)\n        for name, value in ((\"repeat\", repeat), (\"context\", context)):\n            require(isinstance(value, bool), \"animation.\" + name, \"expected a boolean\")\n        finite(elev, \"animation.elev\")\n        finite(azim, \"animation.azim\")\n        settings = _style(style)\n        settings.update(_font_options(font, font_size, math_fontset))\n        model = self.result.experiment.model\n        columns = [model.resolve(state) for state in states]\n        require(bool(columns), \"animation.states\", \"select at least one state\")\n        require(len(columns) == len(set(columns)), \"animation.states\", \"choose distinct states\")\n        data = _Trajectory(self.result, columns)\n        start, end = data.bounds\n        if time_range is not None:\n            require(\n                isinstance(time_range, (tuple, list, np.ndarray)) and len(time_range) == 2,\n                \"animation.time_range\",\n                \"expected (start, end)\",\n            )\n            start, end = [finite(t, \"animation.time_range\") for t in time_range]\n            require(\n                data.bounds[0] <= start < end <= data.bounds[1],\n                \"animation.time_range\",\n                \"choose an increasing interval inside the result\",\n            )\n        if figsize is None:\n            figsize = (11, 4.6) if kind == \"dashboard\" else (6.6, 4.8)\n        require(\n            isinstance(figsize, (tuple, list)) and len(figsize) == 2,\n            \"animation.figsize\",\n            \"expected (width, height) in inches\",\n        )\n        for size in figsize:\n            number(size, \"animation.figsize\", positive=True)\n        plt, _ = _matplotlib()\n        palette = _DARK if style == \"dark\" else _PAPER\n        colours = [palette[i % len(palette)] for i in columns]\n        times, values = data.segment(start, end)\n        labels = [model.names[i] for i in columns]\n        units = [self.result.units[i] for i in columns]\n        if kind in (\"timeseries\", \"dashboard\"):\n            require(\n                len(set(units)) == 1, \"animation.units\", \"time traces need matching state units\"\n            )\n\n        def label(i):\n            return labels[i] + \" (\" + units[i] + \")\"\n\n        with plt.rc_context(settings):\n            _resolve_font(\n                plt,\n                explicit=font is not None,\n                match_math=math_fontset is None and font is not None,\n            )\n            fig = plt.figure(figsize=figsize, dpi=dpi, layout=\"constrained\")\n            try:\n                grid = fig.add_gridspec(1, 2 if kind == \"dashboard\" else 1)\n                axes, updates = [], []\n                if kind in (\"timeseries\", \"dashboard\"):\n                    ax = fig.add_subplot(grid[0, 0])\n                    axes.append(ax)\n                    ax.set(\n                        xlim=(start, end),\n                        ylim=_limits(values),\n                        xlabel=\"Time (model units)\",\n                        ylabel=\"Expression (\" + units[0] + \")\",\n                        title=\"Time traces\",\n                    )\n                    lines = []\n                    for i, colour in enumerate(colours):\n                        options = {\n                            \"color\": colour,\n                            \"drawstyle\": \"steps-post\" if data.step else \"default\",\n                        }\n                        if context:\n                            ax.plot(times, values[:, i], alpha=0.13, lw=1, **options)\n                        (history,) = ax.plot([], [], alpha=0.3, lw=1.2, **options)\n                        (recent,) = ax.plot([], [], lw=2, label=labels[i], **options)\n                        (head,) = ax.plot(\n                            [], [], \"o\", color=colour, ms=6, mec=fig.get_facecolor(), mew=1\n                        )\n                        lines.append((history, recent, head))\n                    cursor = ax.axvline(\n                        start, color=plt.rcParams[\"text.color\"], alpha=0.25, lw=0.8, ls=\"--\"\n                    )\n                    ax.legend(loc=\"upper right\", ncol=min(4, len(columns)))\n\n                    def update_time(history_t, history_v, recent_t, recent_v):\n                        for i, (history, recent, head) in enumerate(lines):\n                            history.set_data(history_t, history_v[:, i])\n                            recent.set_data(recent_t, recent_v[:, i])\n                            head.set_data([history_t[-1]], [history_v[-1, i]])\n                        cursor.set_xdata([history_t[-1], history_t[-1]])\n\n                    updates.append(update_time)\n                if kind in (\"phase\", \"dashboard\"):\n                    three = len(columns) == 3\n                    ax = fig.add_subplot(grid[0, -1], projection=\"3d\" if three else None)\n                    axes.append(ax)\n                    ax.set(xlabel=label(0), ylabel=label(1), title=\"Phase trajectory\")\n                    ax.set_xlim(*_limits(values[:, 0]))\n                    ax.set_ylim(*_limits(values[:, 1]))\n                    if three:\n                        ax.set(zlabel=label(2), zlim=_limits(values[:, 2]))\n                        ax.view_init(elev=elev, azim=azim)\n                        ax.set_proj_type(\"ortho\")\n                        # Equal display scale per unit when the three axes share units.\n                        spans = [np.ptp(_limits(values[:, i])) for i in range(3)]\n                        ax.set_box_aspect(spans if len(set(units)) == 1 else (1, 1, 1))\n                        for axis in (ax.xaxis, ax.yaxis, ax.zaxis):\n                            axis.pane.fill = False\n                            axis.set_major_locator(plt.MaxNLocator(4))\n                    elif len(set(units)) == 1:\n                        ax.set_aspect(\"equal\", adjustable=\"box\")\n                    colour = colours[0]\n                    if context:\n                        ax.plot(*values.T, color=colour, alpha=0.13, lw=1)\n                    empty = ([], [], []) if three else ([], [])\n                    (history,) = ax.plot(*empty, color=colour, alpha=0.3, lw=1.2)\n                    (recent,) = ax.plot(*empty, color=colour, lw=2.4)\n                    (head,) = ax.plot(\n                        *empty, \"o\", color=colour, ms=7, mec=fig.get_facecolor(), mew=1.2\n                    )\n                    (origin,) = ax.plot(*values[:1].T, \"o\", color=colour, ms=4, alpha=0.5)\n\n                    def update_phase(history_t, history_v, recent_t, recent_v):\n                        for artist, v in (\n                            (history, history_v),\n                            (recent, recent_v),\n                            (head, history_v[-1:]),\n                        ):\n                            if three:\n                                artist.set_data_3d(*v.T)\n                            else:\n                                artist.set_data(*v.T)\n\n                    updates.append(update_phase)\n                heading = title if title is not None else \"Dynamical replay\"\n                fig.suptitle(heading, x=0.02, ha=\"left\")\n                clock = fig.text(\n                    0.98,\n                    0.97,\n                    \"\",\n                    ha=\"right\",\n                    va=\"top\",\n                    fontsize=plt.rcParams[\"xtick.labelsize\"],\n                )\n\n                def update(time):\n                    history_t, history_v = data.segment(start, time)\n                    recent_t, recent_v = data.segment(\n                        start if trail is None else max(start, time - trail),\n                        time,\n                    )\n                    for operation in updates:\n                        operation(history_t, history_v, recent_t, recent_v)\n                    clock.set_text(f\"t = {time:.2f} / {end:g}\")\n                    return ()\n\n                return TrajectoryAnimation(\n                    fig,\n                    axes,\n                    np.linspace(start, end, count),\n                    update,\n                    fps=fps,\n                    repeat=repeat,\n                )\n            except Exception:\n                plt.close(fig)\n                raise"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.ResultAnimation.timeseries",
+      "name": "timeseries",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.ResultAnimation",
+      "group": "visualization",
+      "summary": "Animate selected states against model time.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.ResultAnimation.timeseries(states=None, **kwargs)",
+      "parameters": [
+        {
+          "name": "states",
+          "type": "str, sequence of str, or None",
+          "description": "State IDs or unique display names; None selects every state.",
+          "default": "None",
+          "required": false
+        },
+        {
+          "name": "**kwargs",
+          "type": "keyword arguments",
+          "description": "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units.",
+          "default": null,
+          "required": false
+        }
+      ],
+      "returns": "TrajectoryAnimation — figure, frame clock, player, and export helpers.",
+      "notes": [
+        "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [
+        "grnatlas.plotting.animation.ResultAnimation",
+        "grnatlas.plotting.animation.TrajectoryAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "Animate selected states against time; None selects every state.\n\nAccepts the shared options documented on ResultAnimation.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 422,
+        "code": "def timeseries(self, states=None, **kwargs):\n        \"\"\"Animate selected states against time; None selects every state.\n\n        Accepts the shared options documented on ResultAnimation.\n        \"\"\"\n        states = self.result.ids if states is None else states\n        if isinstance(states, str):\n            states = (states,)\n        return self._build(\"timeseries\", states, **kwargs)"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.ResultAnimation.phase",
+      "name": "phase",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.ResultAnimation",
+      "group": "visualization",
+      "summary": "Animate a two-state phase trajectory.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.ResultAnimation.phase(x, y, **kwargs)",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "**kwargs",
+          "type": "keyword arguments",
+          "description": "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units.",
+          "default": null,
+          "required": false
+        }
+      ],
+      "returns": "TrajectoryAnimation — figure, frame clock, player, and export helpers.",
+      "notes": [
+        "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [
+        "grnatlas.plotting.animation.ResultAnimation",
+        "grnatlas.plotting.animation.TrajectoryAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "Animate a two-state phase plane, with state IDs or unique names.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 432,
+        "code": "def phase(self, x, y, **kwargs):\n        \"\"\"Animate a two-state phase plane, with state IDs or unique names.\"\"\"\n        return self._build(\"phase\", (x, y), **kwargs)"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.ResultAnimation.phase3d",
+      "name": "phase3d",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.ResultAnimation",
+      "group": "visualization",
+      "summary": "Animate a three-state phase trajectory with a fixed camera.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.ResultAnimation.phase3d(x, y, z, **kwargs)",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "z",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "**kwargs",
+          "type": "keyword arguments",
+          "description": "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units.",
+          "default": null,
+          "required": false
+        }
+      ],
+      "returns": "TrajectoryAnimation — figure, frame clock, player, and export helpers.",
+      "notes": [
+        "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [
+        "grnatlas.plotting.animation.ResultAnimation",
+        "grnatlas.plotting.animation.TrajectoryAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "Animate a three-state phase trajectory with a fixed camera.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 436,
+        "code": "def phase3d(self, x, y, z, **kwargs):\n        \"\"\"Animate a three-state phase trajectory with a fixed camera.\"\"\"\n        return self._build(\"phase\", (x, y, z), **kwargs)"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.ResultAnimation.dashboard",
+      "name": "dashboard",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.ResultAnimation",
+      "group": "visualization",
+      "summary": "Synchronize time traces with a 2D or 3D phase view.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.ResultAnimation.dashboard(x, y, z=None, **kwargs)",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "str",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "z",
+          "type": "str or None",
+          "description": "Distinct state ID or unique display name. Omit dashboard z for a 2D phase view.",
+          "default": "None",
+          "required": false
+        },
+        {
+          "name": "**kwargs",
+          "type": "keyword arguments",
+          "description": "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units.",
+          "default": null,
+          "required": false
+        }
+      ],
+      "returns": "TrajectoryAnimation — figure, frame clock, player, and export helpers.",
+      "notes": [
+        "Shared keyword options: fps=30 (integer 1–120; GIF at most 100), duration=8 (playback seconds), time_range=None (full result, or start/end model times), trail=None (all history, or positive model-time duration), context=True (faint complete trajectory, including future points), style='paper' ('dark' or None), font=None (STIXGeneral in built-in themes; inherited with style=None), or a font name/fallback list, font_size=None (positive base size in points), math_fontset=None (automatic/inherited, or cm/stix/stixsans/dejavuserif/dejavusans/custom), figsize=None (inches; 11 × 4.6 dashboard, 6.6 × 4.8 otherwise), dpi=120, title=None, repeat=True, elev=25, azim=45. Frame count is max(2, round(duration * fps)), limited to 10,000. Endpoints are included. Time traces require matching state units; phase axes carry their own units."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [
+        "grnatlas.plotting.animation.ResultAnimation",
+        "grnatlas.plotting.animation.TrajectoryAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "Synchronize time traces and a 2D or 3D phase trajectory.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 440,
+        "code": "def dashboard(self, x, y, z=None, **kwargs):\n        \"\"\"Synchronize time traces and a 2D or 3D phase trajectory.\"\"\"\n        return self._build(\"dashboard\", (x, y) if z is None else (x, y, z), **kwargs)"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.TrajectoryAnimation",
+      "name": "TrajectoryAnimation",
+      "kind": "class",
+      "parent": null,
+      "group": "visualization",
+      "summary": "A scientific replay with display, export, and still-frame helpers.",
+      "description": "Created by result.animate methods. Keep this object alive during GUI playback. Use save() for GIF/HTML/MP4, to_jshtml() for a notebook player, snapshot() for a publication still, and close() when finished.",
+      "signature": "grnatlas.plotting.animation.TrajectoryAnimation(figure, axes, frame_times, update, *, fps, repeat)",
+      "parameters": [
+        {
+          "name": "figure",
+          "type": "matplotlib.figure.Figure",
+          "description": "Figure created by the animation factory.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "axes",
+          "type": "sequence of Axes",
+          "description": "One axis, or synchronized time and phase axes.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "frame_times",
+          "type": "ndarray",
+          "description": "Uniformly spaced model-time values for playback.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "update",
+          "type": "callable",
+          "description": "Factory-provided function that draws the requested model time.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "fps",
+          "type": "int",
+          "description": "Playback frames per second.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "repeat",
+          "type": "bool",
+          "description": "Whether GUI, HTML and GIF playback should loop.",
+          "default": null,
+          "required": true
+        }
+      ],
+      "returns": "",
+      "notes": [],
+      "examples": [],
+      "attributes": [
+        [
+          "figure",
+          "matplotlib.figure.Figure",
+          "Customize labels or save publication stills."
+        ],
+        [
+          "axes",
+          "tuple of Axes",
+          "Time axis first, phase axis second in a dashboard."
+        ],
+        [
+          "animation",
+          "matplotlib.animation.FuncAnimation",
+          "Underlying Matplotlib animation."
+        ],
+        [
+          "frame_times",
+          "ndarray",
+          "Read-only playback times in model units."
+        ],
+        [
+          "fps",
+          "int",
+          "Playback frame rate."
+        ],
+        [
+          "repeat",
+          "bool",
+          "Loop setting for GUI, HTML and GIF playback."
+        ]
+      ],
+      "seeAlso": [
+        "grnatlas.plotting.animation.ResultAnimation"
+      ],
+      "extra": "plot",
+      "docstring": "A replay with its Matplotlib figure, axes, frame clock, and export helpers.\n\nCreated by ``result.animate`` methods. Keep the object alive during GUI\nplayback. ``animation`` is the underlying Matplotlib FuncAnimation;\n``figure`` and ``axes`` are available for labels and other customization.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 248,
+        "code": "class TrajectoryAnimation:\n    \"\"\"A replay with its Matplotlib figure, axes, frame clock, and export helpers.\n\n    Created by ``result.animate`` methods. Keep the object alive during GUI\n    playback. ``animation`` is the underlying Matplotlib FuncAnimation;\n    ``figure`` and ``axes`` are available for labels and other customization.\n    \"\"\"\n\n    def __init__(self, figure, axes, frame_times, update, *, fps, repeat):\n        plt, mpl_animation = _matplotlib()\n        self.figure, self.axes = figure, tuple(axes)\n        self.frame_times = readonly(frame_times)\n        self.fps, self.repeat = fps, repeat\n        self._update = update\n        self._font_settings = {\n            key: list(value) if isinstance(value, list) else value\n            for key, value in plt.rcParams.items()\n            if key.startswith((\"font.\", \"mathtext.\", \"text.\")) or key == \"axes.unicode_minus\"\n        }\n        self.animation = mpl_animation.FuncAnimation(\n            figure,\n            update,\n            frames=self.frame_times,\n            init_func=lambda: update(self.frame_times[0]),\n            interval=1000 / fps,\n            repeat=repeat,\n            blit=False,\n            cache_frame_data=False,\n        )\n        # Initialize a useful first frame, including in noninteractive backends.\n        self.figure.canvas.draw()\n\n    def save(self, path, *, dpi=None):\n        \"\"\"Write .gif (Pillow), .html (embedded player), or .mp4 (FFmpeg).\n\n        GIF and HTML need no external encoder. GIF timing is quantized to\n        centiseconds. HTML embeds every frame; large movies can be large files.\n        The parent directory must exist. Returns the output Path.\n        \"\"\"\n        plt, mpl_animation = _matplotlib()\n        path = Path(path)\n        suffix = path.suffix.lower()\n        require(suffix in (\".gif\", \".html\", \".mp4\"), \"animation.path\", \"use .gif, .html, or .mp4\")\n        if dpi is not None:\n            number(dpi, \"animation.dpi\", positive=True)\n        if suffix == \".html\":\n            require(dpi is None, \"animation.dpi\", \"set dpi when creating an HTML animation\")\n            path.write_text(\n                '<!doctype html><html><head><meta charset=\"utf-8\">'\n                \"<title>GRN Atlas animation</title></head><body>\"\n                + self.to_jshtml()\n                + \"</body></html>\\n\",\n                encoding=\"utf-8\",\n            )\n        else:\n            if suffix == \".mp4\":\n                if not mpl_animation.writers.is_available(\"ffmpeg\"):\n                    raise RuntimeError(\"MP4 export requires FFmpeg on PATH; GIF and HTML do not.\")\n                writer = mpl_animation.FFMpegWriter(fps=self.fps, codec=\"h264\")\n            else:\n                writer = _gif_writer(self.fps, self.repeat)\n            # An inherited tight bounding box would change dimensions per frame.\n            with plt.rc_context(\n                {\n                    **self._font_settings,\n                    \"savefig.bbox\": None,\n                    \"savefig.transparent\": False,\n                }\n            ):\n                self.animation.save(\n                    str(path),\n                    writer=writer,\n                    dpi=dpi or self.figure.dpi,\n                    savefig_kwargs={\"facecolor\": self.figure.get_facecolor()},\n                )\n        return path\n\n    def to_jshtml(self):\n        \"\"\"Return an embedded player for IPython.display.HTML or an HTML file.\"\"\"\n        plt, _ = _matplotlib()\n        # Avoid Matplotlib's default embed limit silently dropping later frames.\n        with plt.rc_context(\n            {\n                **self._font_settings,\n                \"animation.embed_limit\": float(\"inf\"),\n                \"savefig.bbox\": None,\n                \"savefig.facecolor\": self.figure.get_facecolor(),\n                \"savefig.transparent\": False,\n            }\n        ):\n            html = self.animation.to_jshtml(\n                fps=self.fps,\n                embed_frames=True,\n                default_mode=\"loop\" if self.repeat else \"once\",\n            )\n        # Matplotlib's player references a remote icon font. Replace it so the\n        # exported controls also work offline, including in a saved notebook.\n        html = re.sub(r\"<link\\b[^>]*font-awesome[^>]*>\", \"\", html)\n        icons = {\n            \"minus\": \"−\",\n            \"plus\": \"+\",\n            \"fast-backward\": \"|◀\",\n            \"step-backward\": \"‹\",\n            \"play fa-flip-horizontal\": \"◀\",\n            \"pause\": \"Ⅱ\",\n            \"play\": \"▶\",\n            \"step-forward\": \"›\",\n            \"fast-forward\": \"▶|\",\n        }\n        for name, symbol in icons.items():\n            html = html.replace(\n                f'<i class=\"fa fa-{name}\"></i>',\n                f'<span aria-hidden=\"true\">{symbol}</span>',\n            )\n        return html\n\n    def snapshot(self, time=None):\n        \"\"\"Draw a chosen model time (default: final frame) and return the figure.\n\n        Use figure.savefig() for PDF/SVG/PNG stills. Playback and exports always\n        restart at the selected interval's beginning.\n        \"\"\"\n        time = self.frame_times[-1] if time is None else finite(time, \"animation.time\")\n        require(\n            self.frame_times[0] <= time <= self.frame_times[-1],\n            \"animation.time\",\n            \"choose a time inside the animated interval\",\n        )\n        if self.animation.event_source is not None:\n            self.animation.pause()\n        self._update(time)\n        plt, _ = _matplotlib()\n        with plt.rc_context(self._font_settings):\n            self.figure.canvas.draw()\n        return self.figure\n\n    def show(self):\n        \"\"\"Play in a Matplotlib GUI window; a GUI backend is required.\"\"\"\n        plt, _ = _matplotlib()\n        self.animation.frame_seq = self.animation.new_frame_seq()\n        self._update(self.frame_times[0])\n        if self.animation.event_source is not None:\n            self.animation.resume()\n        with plt.rc_context(self._font_settings):\n            plt.show()\n\n    def close(self):\n        \"\"\"Stop playback and release the pyplot figure after exporting.\"\"\"\n        plt, _ = _matplotlib()\n        if self.animation.event_source is not None:\n            self.animation.pause()\n        plt.close(self.figure)"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.TrajectoryAnimation.save",
+      "name": "save",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.TrajectoryAnimation",
+      "group": "visualization",
+      "summary": "Export a GIF, embedded HTML player, or MP4.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.TrajectoryAnimation.save(path, *, dpi=None)",
+      "parameters": [
+        {
+          "name": "path",
+          "type": "str or Path",
+          "description": "Destination ending in .gif, .html, or .mp4; parent directory must exist.",
+          "default": null,
+          "required": true
+        },
+        {
+          "name": "dpi",
+          "type": "float or None",
+          "description": "Positive raster resolution for GIF/MP4; None uses the figure's DPI. Set HTML DPI at construction.",
+          "default": "None",
+          "required": false
+        }
+      ],
+      "returns": "pathlib.Path — the written file.",
+      "notes": [
+        "GIF uses Pillow and cumulative centisecond rounding. HTML embeds every frame and offline playback controls. MP4 requires FFmpeg with H.264; no external encoder is required for GIF/HTML.",
+        "GIF and HTML retain rendered frames in memory. Use shorter duration, lower fps/DPI, or streaming MP4 for large movies. HTML never silently truncates at the default Matplotlib embedding limit."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [],
+      "extra": "plot",
+      "docstring": "Write .gif (Pillow), .html (embedded player), or .mp4 (FFmpeg).\n\nGIF and HTML need no external encoder. GIF timing is quantized to\ncentiseconds. HTML embeds every frame; large movies can be large files.\nThe parent directory must exist. Returns the output Path.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 280,
+        "code": "def save(self, path, *, dpi=None):\n        \"\"\"Write .gif (Pillow), .html (embedded player), or .mp4 (FFmpeg).\n\n        GIF and HTML need no external encoder. GIF timing is quantized to\n        centiseconds. HTML embeds every frame; large movies can be large files.\n        The parent directory must exist. Returns the output Path.\n        \"\"\"\n        plt, mpl_animation = _matplotlib()\n        path = Path(path)\n        suffix = path.suffix.lower()\n        require(suffix in (\".gif\", \".html\", \".mp4\"), \"animation.path\", \"use .gif, .html, or .mp4\")\n        if dpi is not None:\n            number(dpi, \"animation.dpi\", positive=True)\n        if suffix == \".html\":\n            require(dpi is None, \"animation.dpi\", \"set dpi when creating an HTML animation\")\n            path.write_text(\n                '<!doctype html><html><head><meta charset=\"utf-8\">'\n                \"<title>GRN Atlas animation</title></head><body>\"\n                + self.to_jshtml()\n                + \"</body></html>\\n\",\n                encoding=\"utf-8\",\n            )\n        else:\n            if suffix == \".mp4\":\n                if not mpl_animation.writers.is_available(\"ffmpeg\"):\n                    raise RuntimeError(\"MP4 export requires FFmpeg on PATH; GIF and HTML do not.\")\n                writer = mpl_animation.FFMpegWriter(fps=self.fps, codec=\"h264\")\n            else:\n                writer = _gif_writer(self.fps, self.repeat)\n            # An inherited tight bounding box would change dimensions per frame.\n            with plt.rc_context(\n                {\n                    **self._font_settings,\n                    \"savefig.bbox\": None,\n                    \"savefig.transparent\": False,\n                }\n            ):\n                self.animation.save(\n                    str(path),\n                    writer=writer,\n                    dpi=dpi or self.figure.dpi,\n                    savefig_kwargs={\"facecolor\": self.figure.get_facecolor()},\n                )\n        return path"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.TrajectoryAnimation.to_jshtml",
+      "name": "to_jshtml",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.TrajectoryAnimation",
+      "group": "visualization",
+      "summary": "Create an embedded notebook player with a time slider.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.TrajectoryAnimation.to_jshtml()",
+      "parameters": [],
+      "returns": "str — HTML suitable for IPython.display.HTML.",
+      "notes": [
+        "Display with display(HTML(movie.to_jshtml())), then movie.close() to release the separate Matplotlib figure. Matplotlib caches HTML; create a fresh movie after style changes."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [],
+      "extra": "plot",
+      "docstring": "Return an embedded player for IPython.display.HTML or an HTML file.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 325,
+        "code": "def to_jshtml(self):\n        \"\"\"Return an embedded player for IPython.display.HTML or an HTML file.\"\"\"\n        plt, _ = _matplotlib()\n        # Avoid Matplotlib's default embed limit silently dropping later frames.\n        with plt.rc_context(\n            {\n                **self._font_settings,\n                \"animation.embed_limit\": float(\"inf\"),\n                \"savefig.bbox\": None,\n                \"savefig.facecolor\": self.figure.get_facecolor(),\n                \"savefig.transparent\": False,\n            }\n        ):\n            html = self.animation.to_jshtml(\n                fps=self.fps,\n                embed_frames=True,\n                default_mode=\"loop\" if self.repeat else \"once\",\n            )\n        # Matplotlib's player references a remote icon font. Replace it so the\n        # exported controls also work offline, including in a saved notebook.\n        html = re.sub(r\"<link\\b[^>]*font-awesome[^>]*>\", \"\", html)\n        icons = {\n            \"minus\": \"−\",\n            \"plus\": \"+\",\n            \"fast-backward\": \"|◀\",\n            \"step-backward\": \"‹\",\n            \"play fa-flip-horizontal\": \"◀\",\n            \"pause\": \"Ⅱ\",\n            \"play\": \"▶\",\n            \"step-forward\": \"›\",\n            \"fast-forward\": \"▶|\",\n        }\n        for name, symbol in icons.items():\n            html = html.replace(\n                f'<i class=\"fa fa-{name}\"></i>',\n                f'<span aria-hidden=\"true\">{symbol}</span>',\n            )\n        return html"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.TrajectoryAnimation.snapshot",
+      "name": "snapshot",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.TrajectoryAnimation",
+      "group": "visualization",
+      "summary": "Pause on a selected model time and return the figure for still export.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.TrajectoryAnimation.snapshot(time=None)",
+      "parameters": [
+        {
+          "name": "time",
+          "type": "float or None",
+          "description": "Model time inside the animated interval; None selects its endpoint.",
+          "default": "None",
+          "required": false
+        }
+      ],
+      "returns": "matplotlib.figure.Figure — save as PDF, SVG, or PNG with savefig().",
+      "notes": [],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [],
+      "extra": "plot",
+      "docstring": "Draw a chosen model time (default: final frame) and return the figure.\n\nUse figure.savefig() for PDF/SVG/PNG stills. Playback and exports always\nrestart at the selected interval's beginning.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 364,
+        "code": "def snapshot(self, time=None):\n        \"\"\"Draw a chosen model time (default: final frame) and return the figure.\n\n        Use figure.savefig() for PDF/SVG/PNG stills. Playback and exports always\n        restart at the selected interval's beginning.\n        \"\"\"\n        time = self.frame_times[-1] if time is None else finite(time, \"animation.time\")\n        require(\n            self.frame_times[0] <= time <= self.frame_times[-1],\n            \"animation.time\",\n            \"choose a time inside the animated interval\",\n        )\n        if self.animation.event_source is not None:\n            self.animation.pause()\n        self._update(time)\n        plt, _ = _matplotlib()\n        with plt.rc_context(self._font_settings):\n            self.figure.canvas.draw()\n        return self.figure"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.TrajectoryAnimation.show",
+      "name": "show",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.TrajectoryAnimation",
+      "group": "visualization",
+      "summary": "Play from the beginning in a Matplotlib GUI window.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.TrajectoryAnimation.show()",
+      "parameters": [],
+      "returns": "",
+      "notes": [
+        "Requires an interactive GUI backend. In Jupyter, use the HTML player instead."
+      ],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [],
+      "extra": "plot",
+      "docstring": "Play in a Matplotlib GUI window; a GUI backend is required.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 384,
+        "code": "def show(self):\n        \"\"\"Play in a Matplotlib GUI window; a GUI backend is required.\"\"\"\n        plt, _ = _matplotlib()\n        self.animation.frame_seq = self.animation.new_frame_seq()\n        self._update(self.frame_times[0])\n        if self.animation.event_source is not None:\n            self.animation.resume()\n        with plt.rc_context(self._font_settings):\n            plt.show()"
+      }
+    },
+    {
+      "id": "grnatlas.plotting.animation.TrajectoryAnimation.close",
+      "name": "close",
+      "kind": "method",
+      "parent": "grnatlas.plotting.animation.TrajectoryAnimation",
+      "group": "visualization",
+      "summary": "Stop playback and release the Matplotlib figure.",
+      "description": "",
+      "signature": "grnatlas.plotting.animation.TrajectoryAnimation.close()",
+      "parameters": [],
+      "returns": "",
+      "notes": [],
+      "examples": [],
+      "attributes": [],
+      "seeAlso": [],
+      "extra": "plot",
+      "docstring": "Stop playback and release the pyplot figure after exporting.",
+      "source": {
+        "path": "python/src/grnatlas/plotting/animation.py",
+        "line": 394,
+        "code": "def close(self):\n        \"\"\"Stop playback and release the pyplot figure after exporting.\"\"\"\n        plt, _ = _matplotlib()\n        if self.animation.event_source is not None:\n            self.animation.pause()\n        plt.close(self.figure)"
       }
     },
     {

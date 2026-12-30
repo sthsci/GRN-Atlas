@@ -6,7 +6,7 @@
 
 ## Quick start
 
-**Browser** · Open the [simulator](https://sthsci.github.io/GRN-Atlas/), choose **Toggle switch** and select **Pin for comparison**. Change the initial expression levels, then open **Compare** to see both trajectories.
+**Browser** · Open the [simulator](https://sthsci.github.io/GRN-Atlas/), select **Repressilator** and press **Play** to follow the three genes through each cycle.
 
 **Python** · Install [grnatlas](https://pypi.org/project/grnatlas/) from PyPI with Python 3.11 or later.
 
@@ -14,22 +14,23 @@
 python -m pip install grnatlas
 ```
 
-### A toggle switch with two stable states
+### A three-gene repressilator
 
-Genes X and Y repress each other. Swap their starting levels while keeping every parameter fixed.
+X represses Y, Y represses Z, and Z represses X. This ring of repression produces sustained oscillations with the default settings.
 
 ```python
 import grnatlas as ga
 
-switch = ga.preset("toggle")
-for initial in ([3, 2], [2, 3]):
-    result = switch.with_initial(initial).run()
-    print(initial, result.values[-1].round(2))
+result = ga.preset("repressilator").run()
+dynamics = ga.analyse(result)
+print(dynamics.label, round(dynamics.period, 2))
 ```
 
-![Toggle switch trajectories for the first 12 time units. Starting at X = 3 and Y = 2 favours X. Reversing the starting levels favours Y.](docs/assets/toggle.svg)
+![Repressilator animation. X, Z and Y peak in turn over two cycles. A white point follows the same trajectory in three-dimensional expression space.](docs/assets/repressilator.gif)
 
-The plot shows the first 12 time units. In each run, the gene that starts higher stays dominant. The runs approach **(9.90, 0.10)** and **(0.10, 9.90)**, respectively. The [toggle notebook](python/examples/01_toggle.ipynb) shows how to find both stable equilibria and the saddle point between them.
+The peaks follow **X → Z → Y → X**. The estimated period is **4.95 model time units**. The white point on the right shows the three expression levels at the time marked on the left.
+
+The [animation guide](docs/python/animations.md) shows how to export a GIF from source. The PyPI 0.1.0 release supports the simulation above but lacks `result.animate`.
 
 ### Edit the circuit in Jupyter
 
@@ -43,11 +44,11 @@ Open a notebook and run the following cell.
 ```python
 import grnatlas as ga
 
-editor = ga.editor(ga.preset("toggle").with_initial([3, 2]))
+editor = ga.editor(ga.preset("repressilator"))
 editor
 ```
 
-Choose **Run** to simulate the first starting condition. Once the run finishes, save both the experiment and the trajectory.
+Choose **Run** to simulate the repressilator, then save the experiment and the trajectory.
 
 ```python
 editor.experiment.save("circuit.json")
@@ -63,6 +64,7 @@ Build circuits with Hill functions, shifted Hill responses or promoter occupancy
 | Explore | What you can do |
 | --- | --- |
 | [Oscillators](python/examples/02_repressilator.ipynb) | Build a three-gene repressilator and classify its dynamics. |
+| [Toggle switch](python/examples/01_toggle.ipynb) | Find two stable states and the saddle point between them. |
 | [Regulatory mechanisms](python/examples/03_occupancy.ipynb) | Compare independent and cooperative binding and match a local Hill response. |
 | [Coupled circuits](python/examples/04_coupled.ipynb) | Connect an oscillator to a second circuit through a named input. |
 | [Stochastic dynamics](python/examples/05_stochastic.ipynb) | Compare Gillespie simulations with chemical Langevin trajectories across replicates. |

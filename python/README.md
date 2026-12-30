@@ -29,23 +29,47 @@ The wheel includes the editor's JavaScript, styles, fonts, licenses, and referen
 ```python
 import grnatlas as ga
 
-experiment = ga.preset("toggle").with_initial([10, 0])
+experiment = ga.preset("repressilator")
 result = experiment.run()
+dynamics = ga.analyse(result)
+print(dynamics.label, round(dynamics.period, 2))
 
-print(result.ids)
-print(result.values[-1])
-
-experiment.save("toggle.json")
-result.to_csv("toggle.csv")
+experiment.save("repressilator.json")
+result.to_csv("repressilator.csv")
 ```
 
-`result.values` is a time-by-state array. `result.ids` identifies its columns, and `result.inputs` records the external inputs. Experiments preserve their model, initial conditions, protocols, and numerical settings; methods such as `with_parameters()` return a new experiment.
+The three genes peak in turn, with an estimated period of 4.95 model time units. `result.values` holds one row per sample and one column per state in `result.ids`. The experiment records the model, initial conditions, protocols and numerical settings.
 
-With the `plot` extra installed:
+With the `plot` extra installed, use `result.plot.timeseries()` to see all three traces.
+
+## Animate trajectories
+
+For animation, install the `plot` extra from the source checkout on `main`. The published 0.1.0 wheel supports the simulation above but does not include `result.animate`.
 
 ```python
-result.plot.phase("X", "Y")
+import grnatlas as ga
+
+result = ga.preset("repressilator").run()
+movie = result.animate.dashboard(
+    "X",
+    "Y",
+    "Z",
+    time_range=(28, 38),
+    trail=1.2,
+    duration=8,
+    fps=25,
+    style="dark",
+    title="Repressilator",
+)
+movie.save("repressilator.gif")
+movie.close()
 ```
+
+The default typography uses STIXGeneral text and Computer Modern math, matching SciencePlots' no-LaTeX font choices. Choose any installed family with `font="Times New Roman"`, or use an ordered fallback list such as `font=["Times New Roman", "STIXGeneral"]`. `font_size` scales every label and the time readout together; `math_fontset` controls mathematical expressions. Exports retain the selected typography.
+
+`result.animate.timeseries()`, `.phase("X", "Y")`, and `.phase3d("X", "Y", "Z")` create individual views. Use `style="dark"` for a dark background or `style=None` inside a SciencePlots context to inherit its style. Export `.gif`, `.html` for an offline player, or `.mp4` with FFmpeg installed; `movie.snapshot(time).savefig("frame.pdf")` produces a vector still.
+
+These helpers replay completed simulations. See `docs/python/animations.md` and `python/examples/08_animations.py` in the source repository for sampling details and customization.
 
 ## Interactive Jupyter editor
 

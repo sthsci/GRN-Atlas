@@ -58,6 +58,8 @@ Results expose `time[T]`, `values[T,D]`, `inputs[T,U]`, `ids`, `units`, `metadat
 
 ## Tutorials
 
+The [animation guide](animations.md) and [runnable example](../../python/examples/08_animations.py) show how to replay time traces and phase trajectories together and export GIF, HTML or MP4 files. These features require a source install from `main` and are absent from the 0.1.0 wheel.
+
 Each substantial notebook has an adjacent runnable `.py` file. Stored notebook outputs and execution counts are empty.
 
 | Tutorial | Contents |

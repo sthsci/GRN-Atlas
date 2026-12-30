@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replay simulated gene expression and 2D or 3D phase trajectories in sync with [`result.animate`](docs/python/animations.md). Export GIF, HTML or MP4 files and save individual frames.
+
 ## 0.1.0 — 2026-12-30
 
 First Python distribution of GRN Atlas, alongside the interactive web application.
