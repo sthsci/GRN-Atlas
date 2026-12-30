@@ -5,11 +5,12 @@
 **Build gene regulatory networks. Explore their dynamics. Reproduce the experiment.**
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-233BAC)](python/pyproject.toml)
+[![PyPI](https://img.shields.io/pypi/v/grnatlas?color=233BAC)](https://pypi.org/project/grnatlas/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-233BAC)](LICENSE)
 
 GRN Atlas is a Python package and interactive web application for modelling gene regulatory networks. Start with a circuit diagram or a few lines of Python, choose a regulatory mechanism, and follow the response to changing parameters, initial conditions, and input signals.
 
-**[Web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference)** · **[Python guide](docs/python/README.md)** · **[Tutorials](python/examples)**
+**[Web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference)** · **[PyPI](https://pypi.org/project/grnatlas/)** · **[Python guide](docs/python/README.md)** · **[Tutorials](python/examples)**
 
 ## What you can do
 
@@ -28,27 +29,19 @@ The Python package uses NumPy and SciPy for its core calculations. Plotting, Jup
 
 Python **3.11–3.13** is tested. A prebuilt wheel includes the Jupyter editor and requires no Node.js installation.
 
-> **First release:** version 0.1.0 is prepared for publication. PyPI and Zenodo uploads are pending account setup. Until the release is published, use a source checkout or the locally built wheel below.
-
-From a checkout of this repository:
+Install from [PyPI](https://pypi.org/project/grnatlas/) in your Python environment:
 
 ```sh
 # Core simulation and analysis
-python -m pip install ./python
+python -m pip install grnatlas
 
-# Add the interactive editor; building its assets requires Node.js 24
-npm ci
-npm run build:widget
-python -m pip install './python[notebook]' jupyterlab
-```
-
-Alternatively, install a built distribution:
-
-```sh
-python -m pip install './python/dist/grnatlas-0.1.0-py3-none-any.whl[notebook]' jupyterlab
+# Add the interactive editor and JupyterLab
+python -m pip install 'grnatlas[notebook]' jupyterlab
 ```
 
 Use the `plot` extra for Matplotlib, `notebook` for the editor and plotting, or `sbml` for SBML interoperability. See the [installation guide](docs/python/README.md) for isolated environments and source builds.
+
+Version 0.1.0 is an alpha release. The public API may change before version 1.0.
 
 ## A first experiment
 
@@ -123,6 +116,8 @@ SSA and diffusion require explicit molecule-count and scale settings. SBML suppo
 The test suites cover numerical regression, installed distributions, Python 3.11–3.13, exported examples, the live Jupyter editor, and independent AC–DC and SBML checks.
 
 ```sh
+npm ci
+npm run build:widget
 npm test
 npm run build
 python -m pip install './python[dev,plot,notebook,sbml]'

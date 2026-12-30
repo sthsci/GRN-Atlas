@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — prepared for release
+## 0.1.0 — 2026-12-30
 
 First Python distribution of GRN Atlas, alongside the interactive web application.
 

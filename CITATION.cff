@@ -3,6 +3,7 @@ message: "Please cite GRN Atlas and record the package version or commit used. F
 type: software
 title: GRN Atlas
 version: 0.1.0
+date-released: "2026-12-30"
 url: https://sthsci.github.io/GRN-Atlas/
 authors:
   - family-names: Sung

@@ -4,14 +4,14 @@ The `grnatlas` package runs independently of the website. It shares experiment d
 
 ## Installation
 
-Python 3.11–3.13 is tested. The first PyPI and Zenodo release is being prepared; the instructions below use a built wheel or a source checkout until publication is complete. See the [release procedure](releasing.md) for maintainer setup.
+Python 3.11–3.13 is tested. Install `grnatlas` from [PyPI](https://pypi.org/project/grnatlas/) in a project-specific environment. See the [release procedure](releasing.md) for maintainer setup.
 
-From the repository root, in a project-specific Python environment:
+For the Jupyter editor and SBML support:
 
 ```sh
 python3.12 -m venv .venv
-.venv/bin/python -m pip install './python/dist/grnatlas-0.1.0-py3-none-any.whl[notebook,sbml]' jupyterlab
-.venv/bin/python -m jupyterlab python/examples/00_draw_a_circuit.ipynb
+.venv/bin/python -m pip install 'grnatlas[notebook,sbml]' jupyterlab
+.venv/bin/python -m jupyterlab
 ```
 
 The wheel includes editor assets, fonts, licences and AC–DC parameter data. Installation does not run npm. The `notebook` extra includes static plotting. Use a wheel without extras for headless NumPy/SciPy simulation, or add `plot` or `sbml` separately.

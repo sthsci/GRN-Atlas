@@ -706,14 +706,14 @@ function Installation() {
       </div>
       <SectionTitle id="core-install">Core package</SectionTitle>
       <p>
-        From your GRN Atlas checkout, create an environment and install the Python package. The core
+        Create an environment and install GRN Atlas from PyPI. The core
         includes network construction, simulation, and numerical analysis.
       </p>
       <CodeBlock
-        title="Terminal · from the repository root"
+        title="Terminal"
         language="shell"
         code={
-          'python -m venv .venv\n\n# macOS / Linux\nsource .venv/bin/activate\n\n# Windows PowerShell: .venv\\Scripts\\Activate.ps1\npython -m pip install ./python'
+          'python -m venv .venv\n\n# macOS / Linux\nsource .venv/bin/activate\n\n# Windows PowerShell: .venv\\Scripts\\Activate.ps1\npython -m pip install grnatlas'
         }
       />
       <p>
@@ -721,10 +721,11 @@ function Installation() {
         built wheel, install that local file with{' '}
         <code>python -m pip install path/to/grnatlas-0.1.0-py3-none-any.whl</code>.
       </p>
-      <Notice title="Installing from this project">
+      <Notice title="Version 0.1.0 · alpha release">
         <p>
-          These instructions use a local checkout or a built wheel. They do not assume that this
-          development version is published on PyPI.
+          Python 3.11–3.13 is tested. The public API may change before version 1.0. See the{' '}
+          <a href="https://pypi.org/project/grnatlas/">PyPI project page</a> for distributions and
+          dependency metadata.
         </p>
       </Notice>
       <SectionTitle id="optional-dependencies">Optional dependencies</SectionTitle>
@@ -735,7 +736,7 @@ function Installation() {
             <tr>
               <th>Extra</th>
               <th>Provides</th>
-              <th>Install from the checkout</th>
+              <th>Install from PyPI</th>
             </tr>
           </thead>
           <tbody>
@@ -745,7 +746,7 @@ function Installation() {
               </td>
               <td>Matplotlib figures</td>
               <td>
-                <code>python -m pip install './python[plot]'</code>
+                <code>python -m pip install 'grnatlas[plot]'</code>
               </td>
             </tr>
             <tr>
@@ -754,7 +755,7 @@ function Installation() {
               </td>
               <td>Jupyter widget, notebook export, plotting</td>
               <td>
-                <code>python -m pip install './python[notebook]'</code>
+                <code>python -m pip install 'grnatlas[notebook]'</code>
               </td>
             </tr>
             <tr>
@@ -763,7 +764,7 @@ function Installation() {
               </td>
               <td>SBML validation and interoperability</td>
               <td>
-                <code>python -m pip install './python[sbml]'</code>
+                <code>python -m pip install 'grnatlas[sbml]'</code>
               </td>
             </tr>
           </tbody>
@@ -771,18 +772,23 @@ function Installation() {
       </div>
       <SectionTitle id="notebook-install">Jupyter editor</SectionTitle>
       <p>
-        When installing from source, build the bundled editor assets once with Node.js 24 and npm. A
-        prebuilt wheel already contains these assets.
+        The wheel includes the editor assets, styles, and fonts. Install the notebook extra and
+        JupyterLab in the environment used by your notebook kernel.
       </p>
       <CodeBlock
-        title="Terminal · from the repository root"
+        title="Terminal"
         language="shell"
         code={
-          "npm ci\nnpm run build:widget\npython -m pip install './python[notebook]' jupyterlab\npython -m jupyterlab"
+          "python -m pip install 'grnatlas[notebook]' jupyterlab\npython -m jupyterlab"
         }
       />
       <p>In a notebook cell, create and display the editor:</p>
       <CodeBlock code={'import grnatlas as ga\n\neditor = ga.editor()\neditor'} />
+      <p>
+        For a source checkout, build the editor assets first with <code>npm ci</code> and{' '}
+        <code>npm run build:widget</code>, then install <code>'./python[notebook]'</code> with pip.
+        Source builds require Node.js 24.
+      </p>
       <p>
         Keep the Python kernel running to simulate and inspect results. For a ready-made circuit,
         pass <ApiLink id="grnatlas.preset">ga.preset("repressilator")</ApiLink> to{' '}
@@ -1464,6 +1470,9 @@ export function App() {
               <span>Reproducible gene regulatory dynamics.</span>
             </div>
             <span>v{reference.version} · MIT license</span>
+            <a href="https://pypi.org/project/grnatlas/">
+              PyPI <ExternalLink size={12} />
+            </a>
             <a href="https://github.com/sthsci/GRN-Atlas">
               Project on GitHub <ExternalLink size={12} />
             </a>

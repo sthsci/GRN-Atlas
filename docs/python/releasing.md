@@ -7,7 +7,7 @@ The Python distribution is `grnatlas`; the repository and scientific software ar
 - Package metadata, the PyPI description, citation metadata, and `.zenodo.json` describe the same software and version.
 - `release.yml` publishes through PyPI Trusted Publishing, after the Python and website workflows pass on the selected version tag.
 - The release workflow downloads the exact tested distribution artifact. It then verifies PyPI checksums and installs the public package outside the checkout.
-- Public publication is pending PyPI publisher setup and an authenticated Zenodo account. No GRN Atlas DOI has been minted yet.
+- The PyPI pending publisher is configured. Publication runs from a matching version tag. A GRN Atlas DOI will be recorded when the Zenodo software archive is created.
 
 ## One-time PyPI setup
 
