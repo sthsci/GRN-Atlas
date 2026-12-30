@@ -1,0 +1,99 @@
+name: Publish Python release
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-release
+  cancel-in-progress: false
+
+jobs:
+  validate-tag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Require a version tag matching package metadata
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import tomllib
+
+          version = tomllib.loads(pathlib.Path('python/pyproject.toml').read_text())['project']['version']
+          expected = f'refs/tags/v{version}'
+          if os.environ['GITHUB_REF'] != expected:
+              raise SystemExit(f'Run this workflow on the release tag {expected}, not a branch.')
+          metadata = json.loads(pathlib.Path('.zenodo.json').read_text())
+          if metadata['version'] != version:
+              raise SystemExit('Zenodo metadata and package versions differ.')
+          PY
+
+  python-checks:
+    needs: validate-tag
+    uses: ./.github/workflows/python.yml
+
+  website-checks:
+    needs: validate-tag
+    uses: ./.github/workflows/checks.yml
+
+  publish:
+    needs: [python-checks, website-checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/grnatlas/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-distributions
+          path: dist
+      - name: Publish the tested wheel and source distribution
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  verify-publication:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-distributions
+          path: dist
+      - name: Check published files against the tested distributions
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import tomllib
+          import urllib.request
+
+          version = tomllib.loads(pathlib.Path('python/pyproject.toml').read_text())['project']['version']
+          with urllib.request.urlopen(f'https://pypi.org/pypi/grnatlas/{version}/json', timeout=30) as response:
+              record = json.load(response)
+          published = {item['filename']: item['digests']['sha256'] for item in record['urls']}
+          local = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in pathlib.Path('dist').iterdir()}
+          if published != local:
+              raise SystemExit('The published file set or checksums differ from the tested distributions.')
+          print(f'Verified PyPI files for grnatlas {version}')
+          PY
+      - name: Install from PyPI and run outside the checkout
+        run: |
+          RELEASE_VERSION="${GITHUB_REF_NAME#v}"
+          python -m pip install --no-cache-dir --index-url https://pypi.org/simple "grnatlas==$RELEASE_VERSION"
+          cp python/tests/wheel_smoke.py "$RUNNER_TEMP/wheel_smoke.py"
+          cd "$RUNNER_TEMP"
+          python wheel_smoke.py

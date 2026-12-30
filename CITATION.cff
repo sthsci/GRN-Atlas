@@ -1,18 +1,22 @@
 cff-version: 1.2.0
-message: "Please cite GRN Atlas and record the commit used. For AC–DC examples, also cite the referenced article."
+message: "Please cite GRN Atlas and record the package version or commit used. For AC–DC examples, also cite the referenced article."
 type: software
 title: GRN Atlas
+version: 0.1.0
+url: https://sthsci.github.io/GRN-Atlas/
 authors:
   - family-names: Sung
     given-names: Elephes
 repository-code: https://github.com/sthsci/GRN-Atlas
 license: MIT
-abstract: "A browser application for simulating gene regulatory networks and comparing their responses to input signals and changes in network structure."
+abstract: "A Python package and interactive web application for constructing gene regulatory networks, simulating deterministic and stochastic dynamics, exploring regulatory mechanisms and parameter dependence, and exporting reproducible experiments. Includes an optional Jupyter circuit editor, thermodynamic promoter models, coupled circuits, dynamical analysis, and a documented SBML interoperability profile."
 keywords:
   - gene regulatory networks
   - dynamical systems
   - ordinary differential equations
   - systems biology
+  - stochastic simulation
+  - scientific software
 references:
   - type: article
     title: "Let there be multifunctionality: Uncovering the dynamical zoo of the AC-DC genetic circuit"

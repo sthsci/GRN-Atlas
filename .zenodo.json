@@ -1,0 +1,15 @@
+{
+  "title": "GRN Atlas: modelling and simulation of gene regulatory networks",
+  "upload_type": "software",
+  "description": "<p>GRN Atlas is a Python package and interactive web application for constructing gene regulatory networks, exploring their dynamics, and exporting reproducible experiments.</p><p>Version 0.1.0 includes Hill and shifted Hill regulation, thermodynamic promoter occupancy, coupled circuit modules, deterministic ODE integration, Gillespie SSA, chemical Langevin diffusion, explicit reaction networks, parameter studies, local stability analysis, an optional Jupyter circuit editor, and a documented deterministic SBML profile. The archive contains source code, Python distributions, examples, documentation, and scientific validation code.</p><p>Parameter inference and topology discovery are future work. Numerical attractor summaries do not establish global stability or identify bifurcations. Published AC–DC parameters retain their original attribution in the accompanying provenance documentation.</p>",
+  "creators": [{"name": "Sung, Elephes"}],
+  "version": "0.1.0",
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": ["gene regulatory networks", "systems biology", "dynamical systems", "stochastic simulation", "Python", "Jupyter"],
+  "related_identifiers": [
+    {"identifier": "https://sthsci.github.io/GRN-Atlas/", "relation": "isDocumentedBy", "scheme": "url"},
+    {"identifier": "https://github.com/sthsci/GRN-Atlas", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "10.1016/j.cels.2026.101715", "relation": "references", "scheme": "doi"}
+  ]
+}

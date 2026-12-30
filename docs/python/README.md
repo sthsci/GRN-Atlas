@@ -2,7 +2,9 @@
 
 The `grnatlas` package runs independently of the website. It shares experiment definitions and examples with the browser while using SciPy for deterministic integration. Its Jupyter editor reuses the website's circuit, plot and 3D components and runs simulations in the live Python kernel.
 
-## Install the local distribution
+## Installation
+
+Python 3.11–3.13 is tested. The first PyPI and Zenodo release is being prepared; the instructions below use a built wheel or a source checkout until publication is complete. See the [release procedure](releasing.md) for maintainer setup.
 
 From the repository root, in a project-specific Python environment:
 
@@ -12,7 +14,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m jupyterlab python/examples/00_draw_a_circuit.ipynb
 ```
 
-The wheel includes editor assets, fonts, licences and AC–DC parameter data. Installation does not run npm. The `notebook` extra includes static plotting. Use a wheel without extras for headless NumPy/SciPy simulation, or add `plot` or `sbml` separately. This is a local distribution; it has not been published to PyPI.
+The wheel includes editor assets, fonts, licences and AC–DC parameter data. Installation does not run npm. The `notebook` extra includes static plotting. Use a wheel without extras for headless NumPy/SciPy simulation, or add `plot` or `sbml` separately.
 
 To build from a fresh checkout:
 

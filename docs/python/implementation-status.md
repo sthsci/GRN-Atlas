@@ -1,6 +1,6 @@
-# Local implementation and validation record
+# Implementation and validation record
 
-Implementation date: 30 December 2026. Baseline: `36acc005d93bc18fe6e8ffc5035fa3ed9970ded0`. The supplied [implementation plan](implementation-plan.md) is retained for traceability. All work is local; no package publication, Git push, deployment or reference-data replacement was performed.
+Implementation date: 30 December 2026. Baseline: `36acc005d93bc18fe6e8ffc5035fa3ed9970ded0`. The supplied [implementation plan](implementation-plan.md) is retained for traceability. The implementation and API documentation have been pushed to GitHub. PyPI and Zenodo publication are being prepared; see the [release procedure](releasing.md). Stored scientific reference data has not been replaced.
 
 ## Delivered work
 
@@ -18,7 +18,9 @@ Implementation date: 30 December 2026. Baseline: `36acc005d93bc18fe6e8ffc5035fa3
 
 The forward interfaces include parameter registries/vectors, explicit observation mappings and missingness, immutable parameter updates, topology edits on copies, independent per-job random streams, ordered or resumed ensembles, cancellation and structured failures. Fitting, optimisation, ABC-SMC, Bayesian inference and topology discovery remain future work, as requested.
 
-## Tests actually executed
+## Initial local validation
+
+The counts below record the initial implementation run. Subsequent API documentation tests and Linux CI checks are described after the table.
 
 | Check | Result |
 | --- | --- |
@@ -41,7 +43,7 @@ The forward interfaces include parameter registries/vectors, explicit observatio
 
 Local scientific reference runtime: Python 3.12.7, NumPy 1.26.4, SciPy 1.14.1. The additional core runs used NumPy 2.4.6 / SciPy 1.17.1 on Python 3.11 and NumPy 2.6.0 / SciPy 1.18.1 on Python 3.13. SBML validation used libSBML 5.22.0; the separate RoadRunner 2.12.0 environment used CVODE, relative tolerance `1e-11`, absolute tolerance `1e-13`. All 30 AC–DC endpoints met the plan's componentwise bound `2e-9 + 1e-6 × abs(reference)`; toggle, oscillator, fractional and steep Hill cases were also checked.
 
-Notebook runtime: anywidget 0.11.0, JupyterLab 4.7.0, ipykernel 7.4.0, Chrome. The disposable test server uses authenticated localhost access and explicit non-virtualised notebook rendering. Switching rendering modes dynamically during the test exposed a JupyterLab content-visibility observer error; configuring the test mode before opening the notebook removed it. Test servers and kernels are cleaned up. The new Linux CI jobs are configured but have not been executed remotely.
+Notebook runtime: anywidget 0.11.0, JupyterLab 4.7.0, ipykernel 7.4.0, Chrome. The disposable test server uses authenticated localhost access and explicit non-virtualised notebook rendering. Switching rendering modes dynamically during the test exposed a JupyterLab content-visibility observer error; configuring the test mode before opening the notebook removed it. Test servers and kernels are cleaned up. The [Python package workflow](https://github.com/sthsci/GRN-Atlas/actions/runs/52776303176) and [website workflow](https://github.com/sthsci/GRN-Atlas/actions/runs/52776302963) passed on Linux at revision `bf855c6`. These runs include installed-wheel tests on Python 3.11–3.13, notebooks and the live editor, independent scientific checks, 19 API example checks, and 21 website browser checks (including six API-page tests).
 
 ## Reproduce the checks
 

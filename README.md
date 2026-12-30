@@ -1,77 +1,142 @@
+<img src="public/mark.svg" align="right" width="64" height="64" alt="GRN Atlas logo">
+
 # GRN Atlas
 
-GRN Atlas explores the dynamics of gene regulatory networks in a browser or Python. Draw a circuit, inspect its equations and follow gene expression as you change the parameters or the input signal.
+**Build gene regulatory networks. Explore their dynamics. Reproduce the experiment.**
 
-**[Open the web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[Use Python and Jupyter](docs/python/README.md)**
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-233BAC)](python/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-233BAC)](LICENSE)
 
-The static website runs its own numerical engine. The local `grnatlas` package adds a Jupyter editor, general promoter mechanisms, coupled networks, deterministic and stochastic simulation, and reproducible exports. See the [validation record and current boundaries](docs/python/implementation-status.md).
+GRN Atlas is a Python package and interactive web application for modelling gene regulatory networks. Start with a circuit diagram or a few lines of Python, choose a regulatory mechanism, and follow the response to changing parameters, initial conditions, and input signals.
 
-[Open the phase diagram](https://sthsci.github.io/GRN-Atlas/#phase) and drag the pin to change two parameters together. Watch the oscillations grow or die away in the time series. Select a colour in the legend to jump to an example.
+**[Web simulator](https://sthsci.github.io/GRN-Atlas/)** · **[API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference)** · **[Python guide](docs/python/README.md)** · **[Tutorials](python/examples)**
 
-**Can a circuit oscillate as a signal rises, yet settle at the same signal level on the way down?** Open **Atlas** to try this prediction on two AC–DC circuits with identical wiring and different binding parameters.
+## What you can do
 
-[Open the 3D phase portrait](https://sthsci.github.io/GRN-Atlas/#phase-3d) to follow the expression of three genes together. Drag to orbit, scroll or pinch to zoom and hover over the curve to inspect a time point. Expand the plot to move through time. In **Simulator** or **Phase diagram**, choose **3D** to switch views.
+| Capability | Included |
+| --- | --- |
+| **Construct models** | Hill and shifted Hill regulation, thermodynamic promoter occupancy, explicit reaction networks, and connected circuit modules |
+| **Simulate dynamics** | Adaptive deterministic integration, Gillespie SSA, and chemical Langevin diffusion with explicit stochastic settings |
+| **Explore behaviour** | Equilibria and local stability, trajectory summaries, parameter sweeps, basins of attraction, signal reversal, and sensitivities |
+| **Work interactively** | A Jupyter circuit editor with parameter controls, pinned runs, response curves, and interactive 3D trajectories |
+| **Keep a reproducible record** | Experiment JSON, generated Python, replay notebooks, full-resolution CSV, and a documented SBML profile |
+| **Learn from examples** | Toggle switches, repressilators, coupled circuits, promoter switching, and 29 published AC–DC examples with provenance |
 
-## Run locally
+The Python package uses NumPy and SciPy for its core calculations. Plotting, Jupyter, and SBML support are optional. The browser application has its own numerical engine and shares supported experiment definitions with Python.
 
-For Python and Jupyter, use Python 3.11–3.13 and build the bundled editor once from this checkout:
+## Installation
+
+Python **3.11–3.13** is tested. A prebuilt wheel includes the Jupyter editor and requires no Node.js installation.
+
+> **First release:** version 0.1.0 is prepared for publication. PyPI and Zenodo uploads are pending account setup. Until the release is published, use a source checkout or the locally built wheel below.
+
+From a checkout of this repository:
 
 ```sh
+# Core simulation and analysis
+python -m pip install ./python
+
+# Add the interactive editor; building its assets requires Node.js 24
 npm ci
 npm run build:widget
-python -m pip install './python[notebook,sbml]' jupyterlab
-python -m jupyterlab python/examples/00_draw_a_circuit.ipynb
+python -m pip install './python[notebook]' jupyterlab
 ```
 
-Or install the local wheel described in the [Python guide](docs/python/README.md); wheel installation needs no Node.js. In a notebook:
+Alternatively, install a built distribution:
+
+```sh
+python -m pip install './python/dist/grnatlas-0.1.0-py3-none-any.whl[notebook]' jupyterlab
+```
+
+Use the `plot` extra for Matplotlib, `notebook` for the editor and plotting, or `sbml` for SBML interoperability. See the [installation guide](docs/python/README.md) for isolated environments and source builds.
+
+## A first experiment
 
 ```python
 import grnatlas as ga
+
+experiment = ga.preset("toggle").with_initial([10, 0])
+result = experiment.run()
+
+print(result.ids)
+print(result.values[-1])
+
+# Keep the model and the full trajectory together.
+experiment.save("toggle.json")
+result.to_csv("toggle.csv")
+```
+
+An `Experiment` records the model, initial conditions, input protocols, and solver settings. Methods such as `with_initial()` and `with_parameters()` create new experiments, so comparisons retain their original conditions.
+
+With the `plot` extra installed:
+
+```python
+result.plot.phase("X", "Y")
+```
+
+### Draw a circuit in Jupyter
+
+Start JupyterLab with `python -m jupyterlab`, then run:
+
+```python
+import grnatlas as ga
+
 editor = ga.editor()
 editor
 ```
 
-Use Node.js 24 and npm. From the repository root, run
+Add genes and interactions, choose a mechanism, tune parameters, and select **Run**. Inspect the accepted experiment as `editor.experiment` and the full result as `editor.result`. Export JSON or generated Python to reproduce a run outside the editor.
+
+## Documentation and examples
+
+| Start here | Learn about |
+| --- | --- |
+| [API reference](https://sthsci.github.io/GRN-Atlas/api/?page=reference) | Searchable public classes, functions, signatures, and examples |
+| [Python guide](docs/python/README.md) | Installation, notebooks, headless use, and experiment structure |
+| [Tutorial notebooks](python/examples) | Eight notebooks, including seven paired Python scripts |
+| [Scientific methods](docs/python/methods.md) | Model assumptions, stochastic units, analysis, and reproducible failures |
+| [Compatibility](docs/python/compatibility.md) | Supported runtimes, JSON interchange, and SBML boundaries |
+| [Validation record](docs/python/implementation-status.md) | Numerical checks, independent references, and current limitations |
+| [AC–DC provenance](docs/acdc.md) | Published parameter values, attribution, and reversal benchmarks |
+
+## Explore in the browser
+
+The [web simulator](https://sthsci.github.io/GRN-Atlas/) needs no Python installation. Draw a circuit, compare time series and phase portraits, explore a parameter map, or replay the published AC–DC examples. The **API** link opens the Python documentation.
+
+To run the website locally with Node.js 24:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The simulator starts with a three-gene repressilator. This repository is under private development. The [GitHub Pages workflow](docs/publishing.md) requires a manual deployment.
+Open the URL printed by Vite. For a portable record, export an experiment as JSON and keep it with the trajectory CSV. Browser-local saves alone are not a reproducible archive.
 
-The **API** link in the simulator opens the Python documentation at `/api/`: a searchable reference, installation guide, worked examples, and source-backed signatures for the public API. Both the simulator and the documentation are included in `npm run build`; no documentation server is required.
+## Scientific scope
 
-## Try a circuit
+GRN Atlas implements forward simulation and dynamical exploration. A stable endpoint from one initial condition does not establish global stability; a long-lived oscillation may be a transient. Repeat uncertain results with longer runs, additional initial conditions, and tighter numerical tolerances. A difference between sweep directions alone does not identify a bifurcation.
 
-1. Click the circuit name in **Simulator** and choose **Toggle switch**. Each gene represses the other.
-2. Click on opposite sides of the diagonal in the phase portrait. A small initial advantage can change which gene ends up highly expressed.
-3. Open **Diagnostics** to inspect the two stable equilibria and the saddle at $(2,2)$.
-4. Choose **Explore → Basins** to map the outcomes across initial conditions. Select a point and choose **Open in simulator** to inspect its trajectory.
+SSA and diffusion require explicit molecule-count and scale settings. SBML support is restricted to the documented deterministic, constant-input profile. Parameter inference, ABC-SMC, Bayesian optimisation, and topology discovery are future work. See the [methods](docs/python/methods.md) and [compatibility table](docs/python/compatibility.md) for precise boundaries.
 
-To build a circuit, choose **Blank network**, add genes, then use **Interaction** to select a regulator, sign and target. Choose **S (input)** as a regulator to connect an external signal. Select a gene or edge to edit its parameters.
+## Development and validation
 
-## Methods and examples
+The test suites cover numerical regression, installed distributions, Python 3.11–3.13, exported examples, the live Jupyter editor, and independent AC–DC and SBML checks.
 
-| Workspace | What to try | Details |
-| --- | --- | --- |
-| Simulator | Edit a Hill network or run a fixed AC–DC promoter occupancy model. Inspect the time series and phase portrait. | [Equations and solver](docs/numerics.md) |
-| Phase diagram | Move a pin across a parameter map and simulate the selected values. | [Using the pin](docs/explore.md#phase-diagram) |
-| Explore | Sample parameters, reverse the signal or group circuits by the shapes of their responses. | [Sampling and similarity](docs/explore.md) |
-| Atlas | Browse the 29 published AC–DC examples by the shape of their computed response, then replay any signal level. | [Model, data and reversal benchmarks](docs/acdc.md) |
-| Compare | Pin a circuit, change one interaction and measure how the trajectories differ under matched perturbations. | [Comparison methods](docs/compare.md) |
-| Theory | Examine the assumptions behind each model and open worked examples. | [Reading and examples](src/Theory.tsx) |
+```sh
+npm test
+npm run build
+python -m pip install './python[dev,plot,notebook,sbml]'
+python -m pytest python/tests -m 'not slow and not notebook and not sbml'
+```
 
-The browser uses adaptive Dormand–Prince integration. A stable endpoint from one starting state can coexist with other attractors. Persistent cycles can also be slow transients. Repeat uncertain runs with more starting states, longer observation times and finer sampling. A difference between sweep directions alone cannot identify a bifurcation. The published AC–DC barcodes describe selected examples, so their frequencies cannot estimate how often a random circuit shows each behaviour.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow, [the validation record](docs/python/implementation-status.md) for scientific checks, and [release instructions](docs/python/releasing.md) for distribution builds. Changes and release boundaries are recorded in [CHANGELOG.md](CHANGELOG.md).
 
-## Reproduce a result
+## Citation
 
-**Save** stores an experiment in this browser. For a portable record, choose **Export → Experiment JSON** and keep it alongside the trajectory CSV or figure. Restore the model with **Experiments → Import JSON**. For a study with several starts, retain the start count and seed. **Explore → Save results** exports the sampling design and computed summaries as a separate analysis file.
+Use [CITATION.cff](CITATION.cff) and record the package version or Git commit used in your analysis. A project DOI will be added after the first Zenodo record is published.
 
-Run `npm test` for numerical regression tests and `npm run build` for type checking and the static build. The [contributor guide](CONTRIBUTING.md) covers browser tests and independent SciPy checks.
+For the AC–DC models and published parameters, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715). The source paper's archive identifiers refer to that work, not to a GRN Atlas software release.
 
-## Citation and licensing
+## License
 
-Use [CITATION.cff](CITATION.cff) and record the Git commit used for the analysis. For the AC–DC examples, also cite [Maretvadakethope et al. (2026), *Cell Systems*](https://doi.org/10.1016/j.cels.2026.101715).
-
-The [MIT licence](LICENSE) covers the original GRN Atlas software. The 3D view uses [Three.js](public/three-licence.txt). The interface uses [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) under the SIL Open Font License 1.1, bundled from Fontsource. See [data provenance](docs/acdc.md#data-provenance) for the source of the published parameter values and labels.
+Original GRN Atlas software is released under the [MIT license](LICENSE). Third-party components retain their own licenses, bundled with the Python distribution. Published AC–DC parameters retain their [attribution and provenance](docs/acdc.md#data-provenance).
